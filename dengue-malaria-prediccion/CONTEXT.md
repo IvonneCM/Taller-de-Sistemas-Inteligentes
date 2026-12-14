@@ -835,3 +835,21 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
   `docs/limitaciones_informe_final.md`, falta pegarlo en el informe.
 - Verificación: 439 pruebas de backend y 152 de frontend en verde, `alembic check` sin cambios.
 - Siguen abiertas: TASK-034 (sin fuente de brotes), TASK-035 (firma), TASK-041/045/046.
+
+---
+
+## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
+
+- **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
+  `optuna==5.1.0` en `requirements-ml.txt`, artefactos `baseline_dengue_t{3,4}_v2*`,
+  documentación en `docs/task_049_automl.md`, entrada TASK-049 en `tasks.md`.
+- **Resultado:** v2 **no se promueve**. t+3: no supera a v1 ni a la regla simple
+  en la reserva (56 predicciones). t+4: reserva con 1 positivo, no concluyente.
+  `entrenamiento.MODEL_VERSION` sigue en `v1`.
+- **Decisiones clave:** búsqueda y reserva con orígenes disjuntos; criterio de
+  promoción con margen 0,02 y mínimo de 10 positivos en la reserva; el umbral
+  de decisión del modelo no lo usa `prediccion.py`.
+- **Pendiente:** confirmar con el equipo que TASK-049 no diverge de `design.md`
+  y marcarla `[x]`; opcionalmente citarla en `resultados_experimentales.md`.
+  `tests/ml/test_job_semanal.py` necesita PostgreSQL en el puerto 5433 (16
+  errores si está apagado; no relacionado).

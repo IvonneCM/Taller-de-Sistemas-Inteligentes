@@ -9,5 +9,8 @@ shap==0.52.0
 pandas==2.2.3
 numpy==2.5.3
 
+# --- AutoML offline (TASK-049): solo se usa al entrenar, no en la API ---
+optuna==5.1.0
+
 # --- Tareas programadas ---
 apscheduler==3.10.4
