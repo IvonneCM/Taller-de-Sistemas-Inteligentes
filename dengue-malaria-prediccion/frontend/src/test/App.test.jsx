@@ -411,6 +411,12 @@ describe("vistas y permisos", () => {
 });
 
 describe("pestañas y acciones por rol (ADRIANA-2)", () => {
+  // Toda carga muestra <Cargando> (aria-busy="true") y las cargas encadenadas pasan
+  // de un indicador al siguiente sin hueco. Sin ninguno visible, la vista terminó de
+  // cargar: recién entonces vale comprobar lo que NO debe aparecer ni pedirse.
+  const esperarQueTermineDeCargar = () =>
+    waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
+
   const BASE = ["Resumen", "Mapa", "Alertas"];
   const TODAS = ["Resumen", "Mapa", "Alertas", "Campañas", "Historial", "Validación", "Datos"];
   const ESPERADO = {
@@ -451,6 +457,7 @@ describe("pestañas y acciones por rol (ADRIANA-2)", () => {
     render(<App />);
     for (const nombre of ESPERADO[rol]) {
       await userEvent.click(await screen.findByRole("tab", { name: nombre }));
+      await esperarQueTermineDeCargar();
     }
     for (const [ruta] of pedir.mock.calls) {
       if (PERMITIDO[ruta]) expect(PERMITIDO[ruta], `${rol} pidió ${ruta}`).toContain(rol);
@@ -462,7 +469,10 @@ describe("pestañas y acciones por rol (ADRIANA-2)", () => {
     for (const rol of ["autoridad", "sedes", "coordinador_municipal", "epidemiologo", "admin"]) {
       simular({ rol });
       const { unmount } = render(<App />);
-      await screen.findByRole("tab", { name: "Alertas" });
+      // El aviso con el botón depende de /panel/resumen: se espera a que el resumen
+      // termine de cargar para todos los roles, también para los que no deben verlo.
+      await screen.findByRole("region", { name: "Resumen de la situación" });
+      await esperarQueTermineDeCargar();
       const hay = screen.queryByRole("button", { name: "Cargar un boletín" }) !== null;
       expect(hay, rol).toBe(["epidemiologo", "admin"].includes(rol));
       unmount();
@@ -481,6 +491,7 @@ describe("pestañas y acciones por rol (ADRIANA-2)", () => {
     render(<App />);
     await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
     await screen.findByText("Dónde priorizar las campañas");
+    await esperarQueTermineDeCargar();
     expect(pedir.mock.calls.some(([ruta]) => /\/recursos$/.test(ruta))).toBe(false);
   });
 
@@ -498,6 +509,7 @@ describe("pestañas y acciones por rol (ADRIANA-2)", () => {
     render(<App />);
     await userEvent.click(await screen.findByRole("tab", { name: "Alertas" }));
     expect(await screen.findByText("Lluvia reciente y casos en alza.")).toBeInTheDocument();
+    await esperarQueTermineDeCargar();
     expect(screen.queryByText("Variables explicativas")).not.toBeInTheDocument();
     expect(screen.queryByText(/No hay variables disponibles/)).not.toBeInTheDocument();
   });
