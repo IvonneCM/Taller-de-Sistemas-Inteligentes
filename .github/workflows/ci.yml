@@ -2,12 +2,15 @@
 # PR. El backend corre contra un PostGIS real (el mismo que usa la demostración),
 # no contra un sustituto. Los secretos de este archivo son valores de prueba que
 # solo existen en el contenedor efímero del CI.
+# Pruebas y cobertura (TASK-032): cada job llama a scripts/verificar_pruebas.py,
+# el mismo comando que se corre en local, y deja el resumen en la página del run.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [main, dilan]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,16 +28,17 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: dengue_malaria
+          POSTGRES_DB: dengue_malaria_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d dengue_malaria"
+          --health-cmd "pg_isready -U postgres -d dengue_malaria_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dengue_malaria
+      # El script solo acepta bases de prueba locales con "test" en el nombre.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dengue_malaria_test
       SECRET_KEY: ci-solo-para-pruebas-clave-de-mas-de-32-caracteres
       ENVIRONMENT: development
       # Las pruebas de integracion de TASK-024/025 y de alertas vigentes solo corren
@@ -60,8 +64,8 @@ jobs:
           psql -h localhost -U postgres -c "CREATE DATABASE gatobyte_task024025_test"
           psql -h localhost -U postgres -d gatobyte_task024025_test -c "CREATE EXTENSION IF NOT EXISTS postgis"
           DATABASE_URL="$GATOBYTE_TEST_DATABASE_URL" alembic upgrade head
-      - name: Pruebas con cobertura (mínimo 70 % en ingesta, limpieza y predicción)
-        run: pytest -q --cov=app/etl --cov=app/ml --cov-fail-under=70
+      - name: Pruebas con cobertura (mínimo 70 % en app/etl + app/ml; todo app/ se informa)
+        run: python scripts/verificar_pruebas.py backend
 
   frontend:
     name: Interfaz (vitest + build)
@@ -76,6 +80,6 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: dengue-malaria-prediccion/frontend/package-lock.json
-      - run: npm ci
-      - run: npm test
+      - name: Pruebas con cobertura (npm ci + vitest, mínimo 70 % en src/)
+        run: python3 ../scripts/verificar_pruebas.py frontend
       - run: npm run build

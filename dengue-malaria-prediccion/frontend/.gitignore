@@ -2,3 +2,6 @@ node_modules/
 dist/
 .env*
 !.env.example
+
+# Cobertura de vitest (npm run test:cov)
+coverage/
