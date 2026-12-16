@@ -42,8 +42,9 @@ function Encuadre({ puntos }) {
 
 /**
  * Mapa de zonas. Cada punto: { id, nombre, centroide, geometria (o geometrias), variableColor,
- * radio, etiqueta }. Las zonas piloto son cuadrados de ~5 km (referenciales), así
- * que el dato principal se dibuja como círculo en el centroide.
+ * radio, etiqueta }. Solo algunos municipios (los piloto y los que solo tienen un punto)
+ * usan un cuadrado referencial de ~5 km; los demás, un límite de OpenStreetMap. Ninguno es
+ * el límite oficial, así que el dato principal se dibuja como círculo en el centroide.
  */
 export function MapaZonas({ puntos, seleccionado, alSeleccionar, descripcion, leyenda = [] }) {
   const tema = useTema();

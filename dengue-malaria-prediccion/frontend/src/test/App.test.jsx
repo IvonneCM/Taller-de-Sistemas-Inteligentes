@@ -187,6 +187,19 @@ describe("vista de malaria", () => {
     expect(pedir).not.toHaveBeenCalledWith("/zonas/1/prediccion", expect.anything());
   });
 
+  it("aclara que solo algunos municipios usan un cuadrado referencial y ninguno es el límite oficial", async () => {
+    simular();
+    await montarEnMapa();
+    await screen.findByText("450");
+
+    const aviso = screen.getByText("Cómo leer estos datos").closest("details");
+    expect(aviso).toHaveTextContent(/Solo algunos municipios/);
+    expect(aviso).toHaveTextContent(/cuadrado referencial de unos\s+5 km/);
+    expect(aviso).toHaveTextContent(/OpenStreetMap/);
+    expect(aviso).toHaveTextContent(/Ninguna zona dibujada es el límite oficial/);
+    expect(aviso).not.toHaveTextContent(/Las zonas dibujadas son cuadrados/);
+  });
+
   it("al elegir una zona muestra su detalle y su porcentaje del total mostrado", async () => {
     simular();
     await montarEnMapa();

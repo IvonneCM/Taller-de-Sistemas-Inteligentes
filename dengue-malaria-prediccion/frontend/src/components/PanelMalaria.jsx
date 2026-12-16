@@ -94,8 +94,10 @@ export function PanelMalaria({ carga, seleccionado, alSeleccionar }) {
           <summary>Cómo leer estos datos</summary>
           <p>
             Son conteos confirmados agregados por municipio (nunca datos de pacientes). El tamaño de
-            cada círculo es proporcional a los casos. Las zonas dibujadas son cuadrados de unos 5 km
-            centrados en la estación meteorológica: son referenciales, no el límite oficial del municipio.
+            cada círculo es proporcional a los casos. Solo algunos municipios (los de la zona piloto y
+            los que solo tienen un punto de ubicación) se dibujan con un cuadrado referencial de unos
+            5 km; los demás usan un límite de OpenStreetMap. Ninguna zona dibujada es el límite oficial
+            del municipio.
           </p>
         </details>
       </div>
