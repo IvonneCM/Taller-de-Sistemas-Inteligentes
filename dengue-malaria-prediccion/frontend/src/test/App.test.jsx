@@ -462,6 +462,37 @@ describe("campañas y recursos (TASK-031)", () => {
   });
 });
 
+describe("advertencia del ranking municipal (M-20)", () => {
+  const AVISO = "El orden entre municipios todavía no es confiable";
+
+  it("aparece en dengue por municipio y por departamento, no en malaria", async () => {
+    simular();
+    await montarEnMapa();
+    await screen.findByRole("radio", { name: "Municipio" });
+    expect(screen.queryByText(AVISO)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Dengue" }));
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("radio", { name: "Departamento" }));
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+  });
+
+  it("aparece en la priorización de campañas", async () => {
+    simular({ rol: "sedes" });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+  });
+
+  it("aparece en el resumen, en el destacado y junto a la lista", async () => {
+    simular();
+    render(<App />);
+    expect(await screen.findByText(AVISO)).toBeInTheDocument();
+    expect(screen.getByText(/Orientativo, el orden entre municipios todavía no es confiable/)).toBeInTheDocument();
+  });
+});
+
 describe("errores y sesión", () => {
   it("si el servicio no está disponible lo dice, da el código de soporte y permite reintentar", async () => {
     const error = Object.assign(new Error("El servicio de datos no está disponible. Intenta de nuevo en unos segundos."), { estado: 503, requestId: "abc123" });

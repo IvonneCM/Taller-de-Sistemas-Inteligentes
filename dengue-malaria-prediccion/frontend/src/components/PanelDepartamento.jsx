@@ -1,3 +1,4 @@
+import { AvisoRanking } from "./AvisoRanking.jsx";
 import {
   agruparCasosPorDepartamento, agruparRiesgoPorDepartamento,
 } from "../agregacion.js";
@@ -90,6 +91,8 @@ export function PanelDepartamento({ tipo, carga, seleccionado, alSeleccionar }) 
           </>
         )}
       </div>
+
+      {!esMalaria && <AvisoRanking />}
 
       {elegido && (
         <div className="tarjeta detalle aparece" aria-live="polite">
