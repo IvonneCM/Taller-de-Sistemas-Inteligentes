@@ -2,7 +2,7 @@
 
 Checklist con evidencia técnica **reproducible**. La TASK-035 pide que el equipo lo firme antes de la presentación. Este documento deja registrado lo que se pudo verificar y señala con honestidad lo que **no cumple** o depende del despliegue en Azure. No es una auditoría de seguridad profesional.
 
-**Fecha de la revisión:** 2026-12-16 · **Versión revisada:** rama `adriii`, commit `be3acc3`, más la actualización de `vite` descrita abajo · **Herramientas:** gitleaks 8.30.1, pip-audit 2.10.1, npm audit (npm 10.9.9).
+**Fecha de la revisión:** 2026-12-16 · **Versión revisada:** rama `adriii`, commit `ce57552` (que incluye la actualización de `vite` descrita abajo) · **Último CI:** commit `75046df`, 541 pruebas de backend y 217 de interfaz · **Herramientas:** gitleaks 8.30.1, pip-audit 2.10.1, npm audit (npm 10.9.9).
 
 La revisión anterior (2026-10-26, despliegue en Render) se conserva en el [anexo](#anexo-revisión-anterior-2026-10-26-render).
 
@@ -24,7 +24,7 @@ cd frontend && npm audit
 
 ## 2. Búsqueda de secretos (gitleaks 8.30.1)
 
-- **Alcance:** 185 commits de todas las ramas locales y remotas (`origin` y `dagshub`), 115 commits normales y 70 merges. Se hizo una segunda pasada con `-m` para incluir el contenido de los merges y no apareció nada nuevo. También se revisaron los archivos actuales del directorio.
+- **Alcance:** 197 commits de todas las ramas locales y remotas (`origin` y `dagshub`), 127 commits normales y 70 merges. Se hizo una segunda pasada con `-m` para incluir el contenido de los merges y solo repitió, en los commits de merge, los mismos cinco sitios de la tabla. También se revisaron los archivos actuales del directorio. No apareció ningún secreto nuevo respecto de la revisión anterior.
 - **Resultado:** **ningún secreto real versionado**. Nunca se versionó un archivo `.env` real; en el historial solo aparecen `dengue-malaria-prediccion/.env.example` y `dengue-malaria-prediccion/frontend/.env.example`. Tampoco aparecen archivos `*.pem`, `*.key`, `config.local`, `.netrc` ni `.npmrc`.
 - **DVC/DagsHub:** `.dvc/config` solo contiene la URL del remoto y el `endpointurl`. Las credenciales viven en `.dvc/config.local`, que está ignorado por `.dvc/.gitignore:1` y nunca aparece en el historial. Las URL de los remotos de git no llevan credenciales.
 - **MLflow/DagsHub:** ningún archivo versionado contiene `MLFLOW_TRACKING_PASSWORD` ni `DAGSHUB_TOKEN`.
@@ -45,7 +45,7 @@ En el directorio de trabajo gitleaks también marca claves de prueba dentro de l
 
 | Herramienta | Alcance | Resultado |
 |---|---|---|
-| npm audit | `frontend/` | Había 1 aviso **crítico**: `vite 8.3.5`, GHSA-p4f5-76q4-ffq7, ejecución remota de código en el servidor de desarrollo expuesto a la red; afecta a `>=8.3.0 <8.3.7` y solo a dependencias de desarrollo. Se subió a **`vite 8.3.7`**, la mínima 8.x corregida, sin `npm audit fix --force`. Tras el cambio: **0 vulnerabilidades**; `npm test` 214/214 y `npm run build` correctos. |
+| npm audit | `frontend/` | Había 1 aviso **crítico**: `vite 8.3.5`, GHSA-p4f5-76q4-ffq7, ejecución remota de código en el servidor de desarrollo expuesto a la red; afecta a `>=8.3.0 <8.3.7` y solo a dependencias de desarrollo. Se subió a **`vite 8.3.7`**, la mínima 8.x corregida, sin `npm audit fix --force`. Tras el cambio: **0 vulnerabilidades**; `npm test` y `npm run build` correctos; el último CI (commit `75046df`) registra 217 pruebas de interfaz y 541 de backend. |
 | pip-audit 2.10.1 | `requirements-api.txt` | Sin vulnerabilidades conocidas. |
 | pip-audit 2.10.1 | `requirements-ml.txt` | Sin vulnerabilidades conocidas. |
 
@@ -70,7 +70,7 @@ Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la confi
 | 11 | Workflows: secretos solo vía `secrets.*` | CUMPLE | `.github/workflows/frontend-swa.yml:76`, `.github/workflows/prediccion_semanal.yml:34-35`. Las claves de `.github/workflows/ci.yml:27,38` son de prueba en un contenedor efímero. |
 | 12 | Workflows: acciones fijadas por SHA | NO CUMPLE (baja) | Se fijan por etiqueta (`actions/checkout@v4`, `Azure/static-web-apps-deploy@v1`, …). |
 | 13 | Sin contraseñas por defecto ni de demostración en producción | CUMPLE | `dengue-malaria-prediccion/app/etl/seed_usuarios.py:47-49` se niega a correr con `ENVIRONMENT=production`; `:72` exige 8 caracteres o más; no hay valor por defecto. |
-| 14 | Clave JWT obligatoria, de 32 caracteres o más en producción y distinta del ejemplo | CUMPLE | `dengue-malaria-prediccion/app/core/config.py:24,49-58`, `dengue-malaria-prediccion/app/core/security.py:38-45`. |
+| 14 | Clave JWT obligatoria, de 32 caracteres o más en producción y distinta del ejemplo | NO CUMPLE (parcial) | La regla (`dengue-malaria-prediccion/app/core/config.py:50-57`) compara `ENVIRONMENT == "production"` exacto, mientras el resto de la aplicación normaliza con `.lower()` (`dengue-malaria-prediccion/app/main.py:17`, `dengue-malaria-prediccion/app/core/cabeceras_seguridad.py:26`). Comprobado: con `ENVIRONMENT=Production` y `SECRET_KEY=corta`, `Settings()` arranca; con `production` lo rechaza. En ese caso la API se trata como producción pero acepta una clave corta. `dengue-malaria-prediccion/app/core/security.py:38-45` solo comprueba que exista. Ver H-15. |
 | 15 | Expiración del JWT, algoritmo fijo y rotación del refresh | CUMPLE | Access de 30 min y refresh de 7 días (`dengue-malaria-prediccion/app/core/config.py:26-27`); `exp` obligatorio (`dengue-malaria-prediccion/app/core/security.py:143`); solo HS256 (`:48-54`); refresh rotado y revocable (`dengue-malaria-prediccion/app/api/routes/auth.py:166`). |
 | 16 | Sin modo debug | CUMPLE | No hay `debug=True`; `--reload` solo aparece en la configuración de VS Code para desarrollo. |
 | 17 | `/docs`, `/redoc` y `/openapi.json` apagados en producción (código) | CUMPLE | `dengue-malaria-prediccion/app/main.py:17-24`. |
@@ -91,13 +91,13 @@ Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la confi
 
 | # | Hallazgo | Gravedad | Responsable | Estado |
 |---|---|---|---|---|
-| H-8 | `--forwarded-allow-ips='*'` en el `CMD` (`dengue-malaria-prediccion/Dockerfile:46`). En uvicorn 0.30.6, la versión fijada en `requirements-api.txt`, con `*` el middleware usa el **primer** valor de `X-Forwarded-For`, que lo controla el cliente. Quien cambie esa cabecera en cada intento evade el límite **por IP** y puede probar una contraseña contra muchos correos. Esa versión compara IP exactas separadas por comas y **no acepta rangos (CIDR)**. | Media | Ignacio (infraestructura), con Ivonne para la prueba | **Abierto**. En la revisión anterior se aceptó para Render; con Azure hay que revisarlo. |
+| H-8 | `--forwarded-allow-ips='*'` en el `CMD` (`dengue-malaria-prediccion/Dockerfile:46`). En uvicorn 0.30.6, la versión fijada en `requirements-api.txt`, con `*` el middleware usa el **primer** valor de `X-Forwarded-For`, que lo controla el cliente. Quien cambie esa cabecera en cada intento evade el límite **por IP** y puede probar una contraseña contra muchos correos. Esa versión compara IP exactas separadas por comas y **no acepta rangos (CIDR)**. **Corrección recomendada:** que la API use la **última** IP de `X-Forwarded-For`, la que agrega el proxy, y no la primera. | Media | Ivonne | **Abierto**. En la revisión anterior se aceptó para Render; con Azure hay que revisarlo. |
 | H-10 | Límite de intentos en memoria: con varias réplicas, cada una cuenta por separado. | Media | Ignacio | **Pendiente de Azure**. |
 | H-11 | Datos de prueba con forma de clave AWS y de `SECRET_KEY` (`dengue-malaria-prediccion/tests/test_revision_seguridad.py:140,142`) que disparan gitleaks. | Baja | Ivonne | **Abierto**: confirmar con el autor que son inventados y reemplazarlos por valores claramente ficticios. |
 | H-12 | Postgres local publicado en todas las interfaces (`dengue-malaria-prediccion/docker-compose.yml:33`). | Baja | Ignacio | **Abierto**. |
 | H-13 | Acciones de GitHub fijadas por etiqueta y no por SHA. | Baja | Ignacio | **Abierto**. |
 | H-14 | Comentarios del código que todavía nombran Render (`dengue-malaria-prediccion/app/core/cabeceras_seguridad.py:4`, `dengue-malaria-prediccion/app/core/limite_intentos.py:8,13`). | Baja | Ivonne | **Abierto**. |
-| H-15 | `passlib` instalada sin uso; la regla de 32 caracteres de `SECRET_KEY` solo se aplica en `Settings`, mientras `security.py` lee el entorno directamente. | Baja | Ivonne | **Abierto**. |
+| H-15 | `passlib` instalada sin uso. La regla de 32 caracteres de `SECRET_KEY` solo se aplica en `Settings` y solo si `ENVIRONMENT` es exactamente `production`; `security.py` lee el entorno directamente y no la valida. Con `ENVIRONMENT=Production` la API arranca con una clave corta (control 14). Corrección: comparar con `.lower()` en el validador y validar la longitud también en `security.py`. | Media | Ivonne | **Abierto**. |
 | H-16 | `vite 8.3.5` con un aviso crítico (solo en desarrollo). | Media | Adriana | **Resuelto**: `vite 8.3.7`. |
 
 ## 6. Límites de esta revisión
@@ -109,7 +109,23 @@ Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la confi
 
 ## 7. Firma del equipo
 
-Debe firmarse después de resolver, o aceptar por escrito, los hallazgos de la sección 5 y verificar los controles PENDIENTE DE AZURE.
+Solo firma quien haya leído la revisión completa. Firmar no significa que todo cumpla: la firma A deja constancia de lo que sigue abierto. Todas las firmas están en blanco.
+
+### Firma A: código y repositorio
+
+Cubre las secciones 2 a 6 salvo los controles PENDIENTE DE AZURE. Al firmar se deja constancia de que siguen **abiertos** los hallazgos H-8, H-11, H-12, H-13, H-14 y H-15 (y el control 14, NO CUMPLE parcial), y de que H-10 depende de Azure. H-16 está resuelto.
+
+| Integrante | Revisó | Fecha | Firma |
+|---|---|---|---|
+| Ignacio Retamozo Torrez | | | |
+| Tania Pérez | | | |
+| Ivonne Colque | | | |
+| Adriana Rocha Vedia | | | |
+| Dilan Mamani Pamuri | | | |
+
+### Firma B: despliegue en Azure
+
+Solo se firma cuando se verifiquen los controles PENDIENTE DE AZURE (18, 20, 22, 27, 28 y 29) y se cierre H-10.
 
 | Integrante | Revisó | Fecha | Firma |
 |---|---|---|---|
