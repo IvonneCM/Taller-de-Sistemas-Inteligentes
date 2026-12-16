@@ -893,6 +893,16 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — TASK-032 (resultado oficial del CI)
+
+- **Hecho:** CI en `adriii`, commit `75046df`, comando `python scripts/verificar_pruebas.py todo`.
+  Backend: 541 pasan, 0 fallan, 0 omitidas; cobertura 80,70 % en `app/etl` + `app/ml` (mínimo 70 %, NFR-010) y 88,94 % en todo `app/`.
+  Interfaz: 217 pasan, 0 fallan, 0 omitidas; cobertura 88,75 % de sentencias y 91,51 % de líneas (mínimo 70 %).
+- **Cierre:** TASK-032 terminada. README y `docs/guia_ejecucion_desde_cero.md` no llevan estas cifras: apuntan al comando y al CI (pestaña *Actions*).
+- **Pendiente:** ninguno para esta tarea. Las cifras de 2026-10-26 (86 % y 80 %) quedan como historial.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),

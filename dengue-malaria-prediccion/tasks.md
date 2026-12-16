@@ -337,6 +337,7 @@ considerarse listo para el piloto.*
       *Verificación:* `pytest --cov=app/etl --cov=app/ml` reporta ≥ 70%.
       *Avance 2026-10-26 (sin marcar):* `pytest --cov=app/etl --cov=app/ml` da 86 % sobre los módulos actuales (205 tests). Falta `app/ml/prediccion.py` (TASK-014, Ivonne); se marca `[x]` cuando exista y siga ≥ 70 %.
       *Verificado 2026-10-26:* `pytest --cov=app/etl --cov=app/ml` da **80 %** (389 tests) con `app/ml/prediccion.py` ya incluido: ingesta 87-94 %, limpieza 91 %, predicción 74 %, entrenamiento 80 %, explicabilidad 91 %. El mínimo de 70 % se exige en CI (`--cov-fail-under=70`). `seed_demo.py` y `seed_usuarios.py` (utilidades de carga) quedan en 62-65 %, fuera de los módulos que pide la tarea.
+      *Resultado oficial del CI, 2026-12-16 (rama `adriii`, commit `75046df`, comando `python scripts/verificar_pruebas.py todo`):* backend 541 pasan, 0 fallan, 0 omitidas; cobertura **80,70 %** en `app/etl` + `app/ml` (mínimo 70 %, NFR-010) y **88,94 %** en todo `app/`. Interfaz 217 pasan, 0 fallan, 0 omitidas; cobertura **88,75 %** de sentencias y **91,51 %** de líneas (mínimo 70 %). Con esto TASK-032 queda terminada. Las cifras de 2026-10-26 son históricas; las vigentes salen del CI.
 
 - [x] **TASK-033** _(Resp.: Ignacio)_ [NFR-004] Realizar prueba de carga básica sobre
       `GET /zonas/riesgo` con un dataset simulado de hasta 350 municipios.
