@@ -11,7 +11,7 @@ están aplicados en `requirements.txt` (raíz y backend)
 **Trazabilidad:** `docs/cierre_sprint1.md` §1 (tarea "Línea base — Paso 1"
 asignada a Ignacio), NFR-010, TASK-001 (referencia futura)
 
-**Documentos relacionados:** [`pipeline_datos.md`](./pipeline_datos.md)
+**Documentos relacionados:** [`pipeline_de_datos.md`](./pipeline_de_datos.md)
 (Línea Base — Paso 2, Tania), [`linea_base.md`](./linea_base.md) (Línea Base
 — Paso 3, Ivonne), [`eda_inicial.md`](./eda_inicial.md),
 [`inventario_datos.md`](./inventario_datos.md),
@@ -30,7 +30,7 @@ distintas y verificables por separado:
    máquina que no lo tenía configurado, y en qué estado están los datos
    *antes* de correr cualquier script? Es el punto de partida que hace
    verificables los pasos 2 y 3.
-2. **Paso 2** (`pipeline_datos.md`, Tania): el pipeline de limpieza e
+2. **Paso 2** (`pipeline_de_datos.md`, Tania): el pipeline de limpieza e
    imputación, asumiendo que el entorno y los datos crudos ya están
    disponibles.
 3. **Paso 3** (`linea_base.md`, Ivonne): la referencia numérica y el registro
@@ -292,7 +292,7 @@ reproducibilidad exacta para cualquiera que clone el repo desde ahora.
 
 Esta sección describe los datos **tal como están disponibles al clonar el
 repositorio y antes de ejecutar un solo script**, distinto de
-`pipeline_datos.md` (que describe el resultado *después* de transformarlos).
+`pipeline_de_datos.md` (que describe el resultado *después* de transformarlos).
 
 ### 6.1 Datos crudos (`data/raw/`) — no accesibles en esta máquina
 
@@ -310,7 +310,7 @@ Evidencia de los punteros:
 [`07_punteros_dvc_raw.txt`](./evidencia_entorno/07_punteros_dvc_raw.txt).
 
 Se intentó `dvc pull -r origin-s3` (mismo comando que documenta
-`pipeline_datos.md`) y **falló por falta de credenciales**, reproduciendo
+`pipeline_de_datos.md`) y **falló por falta de credenciales**, reproduciendo
 exactamente el bloqueo ya anotado en `CONTEXT.md`:
 
 ```text
@@ -343,7 +343,7 @@ credenciales reales garantiza el dato crudo canónico.
 A diferencia de `data/raw/`, `data/processed/` **sí está en Git plano** (no
 en DVC) y ya contenía, antes de esta tarea, las salidas de los pipelines de
 Adriana y Tania (Paso 2). Este documento no los regenera — el pipeline que
-los produce ya está descrito en `pipeline_datos.md`. Se listan aquí solo
+los produce ya está descrito en `pipeline_de_datos.md`. Se listan aquí solo
 para dejar constancia del estado con el que arranca cualquier trabajo
 posterior:
 
@@ -395,7 +395,7 @@ máquina en particular.
   (confirmado en la prueba de §4.3).
 - Las credenciales del remoto DVC (`origin-s3`) **no se configuran por
   `.env`**, sino con `dvc remote modify --local origin-s3
-  access_key_id/secret_access_key` (ver `pipeline_datos.md` y
+  access_key_id/secret_access_key` (ver `pipeline_de_datos.md` y
   `cierre_sprint1.md` §3.1); esta máquina no tiene esas credenciales
   configuradas, de ahí el bloqueo de §6.1.
 

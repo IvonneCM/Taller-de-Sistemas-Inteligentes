@@ -45,5 +45,5 @@ ya decidida en [`../../dengue-malaria-prediccion/design.md`](../../dengue-malari
 
 Los diagramas C4 se detienen en el Nivel 2 (Contenedores). El Nivel 3
 (Componentes) y los ADR de las decisiones de stack (PostgreSQL+PostGIS,
-FastAPI, Railway) son responsabilidad de Ivonne (`docs/adr/`), no de este
+FastAPI, plataforma de despliegue) son responsabilidad de Ivonne (`docs/adr/`), no de este
 entregable.

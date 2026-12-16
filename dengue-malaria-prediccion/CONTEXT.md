@@ -33,7 +33,7 @@ rama **`tani`**, todo el proyecto vive en el subdirectorio
 - Base de datos: PostgreSQL 16 + PostGIS
 - ML: scikit-learn / XGBoost + SHAP (explicabilidad), pipeline batch semanal
 - Frontend: React + Leaflet/Mapbox
-- Despliegue: Railway · Entrenamiento offline: Google Colab
+- Despliegue: Render (API) + Neon (BD), ADR-006 (reemplazó a Railway, ADR-003) · Entrenamiento offline: Google Colab
 - Agentes de IA usados en el proyecto: Claude Code + GitHub Copilot
 
 ---

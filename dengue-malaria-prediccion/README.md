@@ -61,7 +61,7 @@ Lectura recomendada:
 11. [`../docs/c4/`](../docs/c4/): diagramas C4 de Contexto y Contenedores.
 12. [`../docs/metricas_valor.md`](../docs/metricas_valor.md): métricas de valor y criterios de éxito.
 13. [`../docs/cierre_sprint1.md`](../docs/cierre_sprint1.md): backlog pendiente, bloqueos y próximos pasos.
-14. [`../docs/pipeline_datos.md`](../docs/pipeline_datos.md): pipeline reproducible de limpieza e imputación (Línea Base — Paso 2).
+14. [`../docs/pipeline_de_datos.md`](../docs/pipeline_de_datos.md): pipeline reproducible de limpieza e imputación (Línea Base — Paso 2).
 15. [`../docs/privacidad_datos.md`](../docs/privacidad_datos.md): restricciones de privacidad y licencias de datos.
 16. [`../docs/entorno_datos_iniciales.md`](../docs/entorno_datos_iniciales.md): entorno reproducible y estado inicial de los datos (Línea Base — Paso 1).
 17. [`../docs/linea_base.md`](../docs/linea_base.md): línea base y registro de experimentos (Línea Base — Paso 3).
@@ -299,9 +299,11 @@ alembic check
 ```
 
 `pytest` necesita la base de datos del paso "Configuración" y un `.env` con
-`SECRET_KEY`. Estado verificado el 2026-10-26: **389 tests del backend** y
-**120 de la interfaz** en verde, con 80 % de cobertura en `app/etl` y `app/ml`
-(`pytest --cov=app/etl --cov=app/ml`). Los tests necesitan `DATABASE_URL`
+`SECRET_KEY`. Estado verificado el 2026-10-26 sobre un clon limpio (ver
+[`guia_ejecucion_desde_cero.md`](../docs/guia_ejecucion_desde_cero.md)): **500 tests del
+backend** y **173 de la interfaz** en verde, con 79,87 % de cobertura
+(`pytest --cov=app/etl --cov=app/ml`). Esta es la cifra vigente: las anteriores
+(389/120, 439/152) eran de fechas previas. Los tests necesitan `DATABASE_URL`
 apuntando a una base con las migraciones aplicadas. Cada test corre dentro de
 una transacción que se revierte y parte de las tablas de datos vacías, así que
 es seguro correrlos contra una base de desarrollo con datos de demostración. La
@@ -378,7 +380,7 @@ El backend ya está en desarrollo activo. El orden de trabajo y las tareas
 pendientes están en `tasks.md`; el estado de la última sesión, las
 decisiones tomadas y los bloqueos están en `CONTEXT.md`. Los conectores de
 ingesta y limpieza (TASK-008/009/010) deben reutilizar la lógica ya
-construida y verificada en `../scripts/` y `../docs/pipeline_datos.md`, no
+construida y verificada en `../scripts/` y `../docs/pipeline_de_datos.md`, no
 rediseñarla desde cero. Ver `../docs/cierre_sprint1.md` para el backlog de
 datos.
 

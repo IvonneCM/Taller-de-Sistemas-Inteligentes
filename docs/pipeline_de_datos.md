@@ -1,7 +1,7 @@
 # Pipeline de datos — un solo comando
 
 **Responsable:** Tania Perez — Frente "Pipeline de datos"
-**Relacionado:** [`contrato_esquema_datos_procesados.md`](./contrato_esquema_datos_procesados.md), [`pipeline_datos.md`](./pipeline_datos.md) (Línea Base — Paso 2, versión anterior de este mismo trabajo), [`reglas_calidad_datos.md`](./reglas_calidad_datos.md)
+**Relacionado:** [`contrato_esquema_datos_procesados.md`](./contrato_esquema_datos_procesados.md), [`pipeline_de_datos.md`](./pipeline_de_datos.md) (Línea Base — Paso 2, versión anterior de este mismo trabajo), [`reglas_calidad_datos.md`](./reglas_calidad_datos.md)
 
 ## Cómo correrlo
 

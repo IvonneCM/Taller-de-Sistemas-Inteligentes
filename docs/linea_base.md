@@ -4,7 +4,7 @@
 **Sección del backlog:** Build/QA/Deploy
 **Estado:** referencia inicial nacional medida + justificación técnica (aún no existe modelo municipio-semana)
 **Trazabilidad:** NFR-001, NFR-002, NFR-007; `requirements.md`, `design.md` §10
-**Documentos relacionados:** [`metricas_valor.md`](./metricas_valor.md), [`pipeline_datos.md`](./pipeline_datos.md), [`eda_inicial.md`](./eda_inicial.md), [`reglas_calidad_datos.md`](./reglas_calidad_datos.md)
+**Documentos relacionados:** [`metricas_valor.md`](./metricas_valor.md), [`pipeline_de_datos.md`](./pipeline_de_datos.md), [`eda_inicial.md`](./eda_inicial.md), [`reglas_calidad_datos.md`](./reglas_calidad_datos.md)
 **Script reproducible:** [`../scripts/linea_base_modelo.py`](../scripts/linea_base_modelo.py) → salidas en `../scripts/linea_base_output/`
 
 ---
@@ -157,8 +157,8 @@ municipio-semana. Detalle en `expC_cross_sectional.csv`.
 | ID | Experimento | Hipótesis | Resultado | Decisión | Estado | Evidencia |
 |---|---|---|---|---|---|---|
 | EXP-01 | EDA climático (SENAMHI) | Los datos climáticos son utilizables | 16.778 RAW, 274 municipio-día | Continuar pipeline | **Éxito** | `eda_inicial.md` §4-8, `scripts/eda_climatico_output/` |
-| EXP-02 | Pipeline de limpieza e imputación | La imputación mejora la cobertura | 43/44 filas `confianza_normal`, 0 `datos_insuficientes` | Adoptar pipeline | **Éxito** | `pipeline_datos.md` §3, `scripts/limpieza_datos.py` |
-| EXP-03 | Imputación por mediana histórica | Hay historia suficiente | < 1 año de datos → no aplicable | Declarar no aplicable, no forzar | **Bloqueado (dato)** | `pipeline_datos.md` §2.3 |
+| EXP-02 | Pipeline de limpieza e imputación | La imputación mejora la cobertura | 43/44 filas `confianza_normal`, 0 `datos_insuficientes` | Adoptar pipeline | **Éxito** | `pipeline_de_datos.md` §3, `scripts/limpieza_datos.py` |
+| EXP-03 | Imputación por mediana histórica | Hay historia suficiente | < 1 año de datos → no aplicable | Declarar no aplicable, no forzar | **Bloqueado (dato)** | `pipeline_de_datos.md` §2.3 |
 | EXP-04 | EDA integrado: clima del periodo ↔ casos acumulados | Existe relación clima-enfermedad | Correlaciones inconsistentes (n=4 / n=3) | No usar para inferencia; pasar a serie temporal | **Hipótesis no sostenida** | `eda_inicial.md` §13-14 |
 | EXP-05 | Baseline A: persistencia nacional | La persistencia da referencia útil | MAE 8.83 / MAPE 70.68% | Registrarla como referencia débil | **Éxito parcial (débil)** | `expA_persistencia_nacional.csv` |
 | EXP-06 | Baseline B: modelos walk-forward nacionales | Algún modelo supera a persistencia | Ninguno de forma consistente; MAPE > 80% | No adoptar modelo nacional | **Sin mejora** | `expB_resumen_modelos.csv` |
