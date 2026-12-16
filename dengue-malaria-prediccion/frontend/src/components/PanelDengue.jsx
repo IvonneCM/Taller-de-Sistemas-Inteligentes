@@ -122,7 +122,7 @@ export function PanelDengue({ carga, casos, usuario, seleccionado, alSeleccionar
         <p className="sobretitulo">Dengue · predicción a 3 semanas</p>
         <p className="cifra">{formatearPorcentaje(mayor.probabilidad_pct)}</p>
         <p className="secundario">
-          es la mayor probabilidad de brote entre las {zonas.length} zonas: {nombreZona(mayor.municipio)}.
+          es la mayor probabilidad de que haya al menos un caso entre las {zonas.length} zonas: {nombreZona(mayor.municipio)}.
         </p>
         <div className="leyenda" aria-label="Leyenda de riesgo">
           {["alto", "medio", "bajo"].map((n) => <Insignia key={n} nivel={n} />)}

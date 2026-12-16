@@ -66,7 +66,7 @@ export function Resumen({ panel, irA, puedeCargarDatos = false }) {
             : "Sin alertas vigentes"}</h2>
           <p>
             {dengue.mayor_riesgo
-              ? <>Orientativo, el orden entre municipios todavía no es confiable. Mayor probabilidad estimada de brote a 3 semanas: <strong>{nombreZona(dengue.mayor_riesgo.municipio)}</strong> ({formatearPorcentaje(dengue.mayor_riesgo.probabilidad_pct)}), con fecha estimada de riesgo el {fechaLarga(dengue.mayor_riesgo.fecha_estimada_riesgo)}.</>
+              ? <>Orientativo, el orden entre municipios todavía no es confiable. Mayor probabilidad estimada de que haya al menos un caso a 3 semanas: <strong>{nombreZona(dengue.mayor_riesgo.municipio)}</strong> ({formatearPorcentaje(dengue.mayor_riesgo.probabilidad_pct)}), con fecha estimada de riesgo el {fechaLarga(dengue.mayor_riesgo.fecha_estimada_riesgo)}.</>
               : "Todavía no hay predicciones cargadas."}
           </p>
         </div>
@@ -128,7 +128,7 @@ export function Resumen({ panel, irA, puedeCargarDatos = false }) {
                 </div>
                 {(dengue.mayores_riesgos ?? []).length > 0 && (<>
                   <AvisoRanking />
-                  <ol className="ranking-barras riesgo" aria-label="Zonas con mayor probabilidad de brote">
+                  <ol className="ranking-barras riesgo" aria-label="Zonas con mayor probabilidad de que haya al menos un caso">
                     {dengue.mayores_riesgos.map((z) => (
                       <li key={z.municipio_id}>
                         <div className="fila-r">

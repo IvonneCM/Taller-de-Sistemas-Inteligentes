@@ -131,8 +131,10 @@ describe("resumen (pantalla de entrada)", () => {
     expect(screen.getByText("1.615")).toBeInTheDocument();    // malaria acumulada
     expect(screen.getByText("3 de 28")).toBeInTheDocument();  // zonas en riesgo alto
     expect(screen.getAllByText(/Santa Cruz de la Sierra/)[0]).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Zonas con mayor probabilidad de brote" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Zonas con mayor probabilidad de que haya al menos un caso" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Casos semanales de dengue.*SE 13: 5.*provisional/ })).toBeInTheDocument();
+    expect(screen.getByText(/Mayor probabilidad estimada de que haya al menos un caso a 3 semanas/)).toBeInTheDocument();
+    expect(screen.queryByText(/probabilidad (estimada )?de brote/)).not.toBeInTheDocument();
   });
 
   it("marca la última semana como provisional y no la presenta como una caída", async () => {
