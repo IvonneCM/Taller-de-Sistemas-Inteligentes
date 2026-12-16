@@ -30,7 +30,7 @@ como presentes en el repositorio.
 | JWT y expiración de tokens | Implementado y probado localmente | `app/core/security.py`, `app/api/routes/auth.py`; login, refresh, access/refresh expirados, token sin `exp`, rotación y logout en `tests/api/`. |
 | RBAC aplicado en backend | Dependencia implementada y probada; endpoints de negocio aún pendientes | `app/api/deps.py`; 401 sin token, 403 por rol y access expirado en `tests/api/test_rbac.py`. La matriz de endpoints se completará con TASK-019 en adelante. |
 | Hash de contraseñas | Implementado y probado localmente | `bcrypt` en `app/core/security.py`; el modelo exige hash con prefijo `$2`. |
-| HTTPS/TLS | Verificado en el despliegue (2026-10-26) | `https://taller-de-sistemas-inteligentes.onrender.com/health` responde 200 con certificado válido y `http://` redirige con 301 a `https://`. Queda la revisión final de TASK-035. |
+| HTTPS/TLS | Pendiente en Azure | El destino previsto del despliegue es Azure. Falta verificar ahí el certificado válido y la redirección 301 de `http://` a `https://` (ver `docs/revision_seguridad.md`, PENDIENTE DE AZURE). La verificación del 2026-10-26 corresponde al despliegue anterior en Render. |
 | Auditoría inmutable | Diseñado, no implementado | NFR-009 y migraciones pendientes. |
 
 Una decisión documentada no debe presentarse como control operativo hasta que
