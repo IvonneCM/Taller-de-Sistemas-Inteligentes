@@ -81,7 +81,7 @@ def test_roles_no_tecnicos_no_reciben_variables_ni_en_el_texto(
 
     assert alerta["variables_explicativas"] == []
     assert alerta["justificacion"] == (
-        "Probabilidad de brote del 85.0% supera el umbral configurado (70.0%)."
+        "La probabilidad de que haya al menos un caso (85.0%) supera el umbral configurado (70.0%)."
     )
 
 

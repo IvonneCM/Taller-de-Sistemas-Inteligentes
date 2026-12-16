@@ -24,6 +24,7 @@ from app.ml.evaluacion_alertas import (
     evaluar_prediccion,
 )
 from app.models import Alerta
+from app.services.alertas import justificacion_resumida
 from app.services.umbrales import configurar_umbral
 from tests.api.helpers import crear_modelo, crear_prediccion
 
@@ -38,11 +39,32 @@ VARS_TEST = [
 # Pruebas de construccion de justificacion (sin base de datos)
 # ==============================================================================
 
+class TestJustificacionResumida:
+    """Sin base de datos: la version resumida recorta los factores SHAP (REQ-007)."""
+
+    def test_resumida_conserva_la_probabilidad_y_corta_los_factores(self):
+        texto = construir_justificacion(
+            [{"variable": "casos_dengue_lag2", "peso": 0.42}], probabilidad_pct=85, umbral=70)
+        assert justificacion_resumida(texto) == (
+            "La probabilidad de que haya al menos un caso (85.0%) supera el umbral configurado (70.0%)."
+        )
+
+    def test_resumida_corta_tambien_el_texto_anterior_ya_guardado(self):
+        antiguo = ("Probabilidad de brote del 85.0% supera el umbral configurado (70.0%). "
+                   "Factores determinantes: casos_dengue_lag2 (peso: 0.42).")
+        assert justificacion_resumida(antiguo) == (
+            "Probabilidad de brote del 85.0% supera el umbral configurado (70.0%)."
+        )
+
+
+
 class TestConstruirJustificacion:
     def test_justificacion_valida_con_variables_y_pesos(self):
         texto = construir_justificacion(
             VARS_TEST, probabilidad_pct=82.5, umbral=70.0
         )
+        assert "La probabilidad de que haya al menos un caso (82.5%) supera el umbral" in texto
+        assert "brote" not in texto.lower()
         assert "82.5%" in texto
         assert "70.0%" in texto
         assert "temperatura_promedio_lag3 (peso: 0.45)" in texto

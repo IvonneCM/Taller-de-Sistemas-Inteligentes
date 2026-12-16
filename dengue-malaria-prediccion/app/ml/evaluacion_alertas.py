@@ -73,7 +73,7 @@ def construir_justificacion(
         prob_float = float(probabilidad_pct)
         umbral_float = float(umbral)
         return (
-            f"Probabilidad de brote del {prob_float:.1f}% supera el umbral "
+            f"La probabilidad de que haya al menos un caso ({prob_float:.1f}%) supera el umbral "
             f"configurado ({umbral_float:.1f}%). Factores determinantes: {detalle}."
         )
     return f"Factores explicativos determinantes del modelo: {detalle}."
