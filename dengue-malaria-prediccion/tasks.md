@@ -5,7 +5,7 @@
 
 > ▶️ **Estado (2026-10-26):** el MVP corre de punta a punta en local y en Docker
 > (datos reales → ingesta → modelo → alertas → API con login por rol → interfaz
-> web) y la CI de GitHub está en verde. Hechas 47 de 49: toda la capa de datos,
+> web) y la CI de GitHub está en verde. Hechas 49 de 50: toda la capa de datos,
 > el motor de predicción, las alertas, la autenticación, toda la API (019 a 026,
 > 047), la tarea semanal (016), las vistas (027 a 031), las pruebas y la cobertura
 > (032), el manejo de errores (040) y casi toda la Fase 7. **Bloquea la defensa:**
@@ -209,6 +209,15 @@ almacenables, cumpliendo el horizonte de 3-4 semanas.*
       verificada). Divergencia de `design.md` §1: ninguna, el entrenamiento sigue
       offline; solo se añade `optuna` a `requirements-ml.txt`.
 
+- [x] **TASK-050** _(Resp.: Ivonne)_ [REQ-016] Pestaña «Validación» con la validación
+      retrospectiva mensual de la TASK-034: por mes y municipio, qué habría dicho el
+      modelo y qué pasó. Solo lectura, para epidemiólogo y admin; no escribe en
+      `predicciones` ni en `alertas`.
+      *Verificación:* `pytest tests/api/test_validacion_mensual.py`, pruebas de la
+      interfaz en `ValidacionMensual.test.jsx` y prueba manual en el navegador.
+      *Cerrada 2026-12-16 tras la prueba manual de Ivonne en local; `design.md` §4
+      actualizado con el endpoint nuevo.* 483 pruebas de backend y 179 de interfaz en verde.
+
 ---
 
 ## Fase 4 — Capa de API
@@ -353,11 +362,20 @@ considerarse listo para el piloto.*
       *Si hiciera falta más:* simplificar los polígonos, devolver la geometría
       aparte o comprimir la respuesta; cambiaría el contrato de la API.
 
-- [ ] **TASK-034** _(Resp.: Ivonne)_ [NFR-001, NFR-002] Ejecutar validación retrospectiva del
-      modelo contra `brotes_confirmados` de la zona piloto (histórico
-      disponible) para estimar precisión espacial y anticipación real.
-      *Verificación:* reporte documentado con las métricas obtenidas,
-      aclarando que son resultados del piloto, no garantías generales.
+- [x] **TASK-034** _(Resp.: Ivonne)_ [NFR-001, NFR-002] Ejecutar validación retrospectiva contra
+      brotes de la zona piloto, **confirmados por la autoridad o, si no hay
+      registro, definidos con canal endémico a partir de datos históricos**,
+      para estimar precisión espacial y anticipación.
+      *Verificación:* reporte documentado con las métricas obtenidas, la
+      definición de brote usada y sus limitaciones, aclarando que son
+      resultados del piloto, no garantías generales.
+      *Cerrada 2026-12-16 tras la revisión de Ivonne, con el criterio
+      cambiado a brotes por canal endémico:* reporte en
+      `docs/task_034_validacion_retrospectiva.md`. Criterio anterior: validar
+      contra `brotes_confirmados`, tabla sin fuente de datos. Se validó un
+      XGBoost **mensual** nuevo (no el semanal de la app) en 2019-2021: detecta
+      36 de 47 brotes, precisión 55,4 % (**NFR-001 no se cumple**), NFR-002 no
+      verificable con datos mensuales.
 
 - [x] **TASK-035** _(Resp.: Dilan)_ [REQ-005, REQ-020] Revisión de seguridad y cumplimiento:
       confirmar ausencia de datos personales de pacientes, verificar HTTPS

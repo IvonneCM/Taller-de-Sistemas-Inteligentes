@@ -1,0 +1,366 @@
+{
+  "filas_desarrollo": 336,
+  "brotes_desarrollo": 68,
+  "filas_prueba": 144,
+  "brotes_prueba": 42,
+  "variables": 32,
+  "mejores_hiperparametros": {
+    "max_depth": 2,
+    "n_estimators": 275,
+    "learning_rate": 0.1099020164033501,
+    "min_child_weight": 6,
+    "subsample": 0.6416208753494151,
+    "colsample_bytree": 0.6533274481720506,
+    "reg_lambda": 1.7224407611163577,
+    "reg_alpha": 0.14410560637878295,
+    "gamma": 1.2313081272086106
+  },
+  "modelos": {
+    "Regla: hubo brote el mes pasado": {
+      "pr_auc": 0.44393687707641194,
+      "roc_auc": 0.6925770308123249,
+      "f1": 0.5647058823529412,
+      "precision": 0.5581395348837209,
+      "recall": 0.5714285714285714,
+      "balanced_accuracy": 0.6925770308123249,
+      "aciertos": 24,
+      "falsas_alarmas": 19,
+      "se_escaparon": 18,
+      "tranquilos_bien": 83,
+      "umbral": 0.5
+    },
+    "Regla: casos recientes": {
+      "pr_auc": 0.5023167791431256,
+      "roc_auc": 0.7524509803921569,
+      "f1": 0.6,
+      "precision": 0.4431818181818182,
+      "recall": 0.9285714285714286,
+      "balanced_accuracy": 0.7240896358543418,
+      "aciertos": 39,
+      "falsas_alarmas": 49,
+      "se_escaparon": 3,
+      "tranquilos_bien": 53,
+      "umbral": 3.0
+    },
+    "Regla: casos recientes vs canal": {
+      "pr_auc": 0.5888882795586199,
+      "roc_auc": 0.773342670401494,
+      "f1": 0.5555555555555556,
+      "precision": 0.5208333333333334,
+      "recall": 0.5952380952380952,
+      "balanced_accuracy": 0.6848739495798319,
+      "aciertos": 25,
+      "falsas_alarmas": 23,
+      "se_escaparon": 17,
+      "tranquilos_bien": 79,
+      "umbral": 1.0769230769230769
+    },
+    "XGBoost sin AutoML": {
+      "pr_auc": 0.6167218853481091,
+      "roc_auc": 0.8060224089635855,
+      "f1": 0.6285714285714286,
+      "precision": 0.5238095238095238,
+      "recall": 0.7857142857142857,
+      "balanced_accuracy": 0.7457983193277311,
+      "aciertos": 33,
+      "falsas_alarmas": 30,
+      "se_escaparon": 9,
+      "tranquilos_bien": 72,
+      "umbral": 0.2156485617160797
+    },
+    "XGBoost con AutoML": {
+      "pr_auc": 0.5646283927769745,
+      "roc_auc": 0.8011204481792716,
+      "f1": 0.5961538461538461,
+      "precision": 0.5,
+      "recall": 0.7380952380952381,
+      "balanced_accuracy": 0.7170868347338936,
+      "aciertos": 31,
+      "falsas_alarmas": 31,
+      "se_escaparon": 11,
+      "tranquilos_bien": 71,
+      "umbral": 0.2269502580165863
+    }
+  },
+  "mejor_regla_pr_auc": "Regla: casos recientes vs canal",
+  "mejor_regla_f1": "Regla: casos recientes",
+  "cumple_criterio": false,
+  "ic95_automl_menos_regla_pr": [
+    -0.12710839089512221,
+    0.09953222447943583
+  ],
+  "ic95_automl_menos_regla_f1": [
+    -0.12577610088737556,
+    0.10969859307359311
+  ],
+  "ic95_sin_automl_menos_regla_pr": [
+    -0.08021718880857047,
+    0.13529712998209195
+  ],
+  "ic95_sin_automl_menos_regla_f1": [
+    -0.06831028016503413,
+    0.12366166407912141
+  ],
+  "desglose": {
+    "Regla: hubo brote el mes pasado": {
+      "por_municipio": {
+        "GUAYARAMERIN": {
+          "meses": 36,
+          "brotes": 11,
+          "detectados": 5,
+          "se_escaparon": 6,
+          "alertas": 11,
+          "falsas_alarmas": 6,
+          "precision_pct": 45.5,
+          "sensibilidad_pct": 45.5
+        },
+        "IXIAMAS": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 4,
+          "se_escaparon": 2,
+          "alertas": 6,
+          "falsas_alarmas": 2,
+          "precision_pct": 66.7,
+          "sensibilidad_pct": 66.7
+        },
+        "PALOS BLANCOS": {
+          "meses": 36,
+          "brotes": 19,
+          "detectados": 12,
+          "se_escaparon": 7,
+          "alertas": 20,
+          "falsas_alarmas": 8,
+          "precision_pct": 60.0,
+          "sensibilidad_pct": 63.2
+        },
+        "SAN BUENAVENTURA": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 3,
+          "se_escaparon": 3,
+          "alertas": 6,
+          "falsas_alarmas": 3,
+          "precision_pct": 50.0,
+          "sensibilidad_pct": 50.0
+        }
+      },
+      "brotes_que_empiezan": {
+        "brotes": 18,
+        "detectados": 0
+      },
+      "brotes_que_continuan": {
+        "brotes": 24,
+        "detectados": 24
+      }
+    },
+    "Regla: casos recientes": {
+      "por_municipio": {
+        "GUAYARAMERIN": {
+          "meses": 36,
+          "brotes": 11,
+          "detectados": 11,
+          "se_escaparon": 0,
+          "alertas": 36,
+          "falsas_alarmas": 25,
+          "precision_pct": 30.6,
+          "sensibilidad_pct": 100.0
+        },
+        "IXIAMAS": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 6,
+          "se_escaparon": 0,
+          "alertas": 11,
+          "falsas_alarmas": 5,
+          "precision_pct": 54.5,
+          "sensibilidad_pct": 100.0
+        },
+        "PALOS BLANCOS": {
+          "meses": 36,
+          "brotes": 19,
+          "detectados": 17,
+          "se_escaparon": 2,
+          "alertas": 31,
+          "falsas_alarmas": 14,
+          "precision_pct": 54.8,
+          "sensibilidad_pct": 89.5
+        },
+        "SAN BUENAVENTURA": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 5,
+          "se_escaparon": 1,
+          "alertas": 10,
+          "falsas_alarmas": 5,
+          "precision_pct": 50.0,
+          "sensibilidad_pct": 83.3
+        }
+      },
+      "brotes_que_empiezan": {
+        "brotes": 18,
+        "detectados": 15
+      },
+      "brotes_que_continuan": {
+        "brotes": 24,
+        "detectados": 24
+      }
+    },
+    "Regla: casos recientes vs canal": {
+      "por_municipio": {
+        "GUAYARAMERIN": {
+          "meses": 36,
+          "brotes": 11,
+          "detectados": 3,
+          "se_escaparon": 8,
+          "alertas": 9,
+          "falsas_alarmas": 6,
+          "precision_pct": 33.3,
+          "sensibilidad_pct": 27.3
+        },
+        "IXIAMAS": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 6,
+          "se_escaparon": 0,
+          "alertas": 10,
+          "falsas_alarmas": 4,
+          "precision_pct": 60.0,
+          "sensibilidad_pct": 100.0
+        },
+        "PALOS BLANCOS": {
+          "meses": 36,
+          "brotes": 19,
+          "detectados": 12,
+          "se_escaparon": 7,
+          "alertas": 21,
+          "falsas_alarmas": 9,
+          "precision_pct": 57.1,
+          "sensibilidad_pct": 63.2
+        },
+        "SAN BUENAVENTURA": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 4,
+          "se_escaparon": 2,
+          "alertas": 8,
+          "falsas_alarmas": 4,
+          "precision_pct": 50.0,
+          "sensibilidad_pct": 66.7
+        }
+      },
+      "brotes_que_empiezan": {
+        "brotes": 18,
+        "detectados": 3
+      },
+      "brotes_que_continuan": {
+        "brotes": 24,
+        "detectados": 22
+      }
+    },
+    "XGBoost sin AutoML": {
+      "por_municipio": {
+        "GUAYARAMERIN": {
+          "meses": 36,
+          "brotes": 11,
+          "detectados": 7,
+          "se_escaparon": 4,
+          "alertas": 18,
+          "falsas_alarmas": 11,
+          "precision_pct": 38.9,
+          "sensibilidad_pct": 63.6
+        },
+        "IXIAMAS": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 5,
+          "se_escaparon": 1,
+          "alertas": 9,
+          "falsas_alarmas": 4,
+          "precision_pct": 55.6,
+          "sensibilidad_pct": 83.3
+        },
+        "PALOS BLANCOS": {
+          "meses": 36,
+          "brotes": 19,
+          "detectados": 16,
+          "se_escaparon": 3,
+          "alertas": 25,
+          "falsas_alarmas": 9,
+          "precision_pct": 64.0,
+          "sensibilidad_pct": 84.2
+        },
+        "SAN BUENAVENTURA": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 5,
+          "se_escaparon": 1,
+          "alertas": 11,
+          "falsas_alarmas": 6,
+          "precision_pct": 45.5,
+          "sensibilidad_pct": 83.3
+        }
+      },
+      "brotes_que_empiezan": {
+        "brotes": 18,
+        "detectados": 10
+      },
+      "brotes_que_continuan": {
+        "brotes": 24,
+        "detectados": 23
+      }
+    },
+    "XGBoost con AutoML": {
+      "por_municipio": {
+        "GUAYARAMERIN": {
+          "meses": 36,
+          "brotes": 11,
+          "detectados": 6,
+          "se_escaparon": 5,
+          "alertas": 21,
+          "falsas_alarmas": 15,
+          "precision_pct": 28.6,
+          "sensibilidad_pct": 54.5
+        },
+        "IXIAMAS": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 5,
+          "se_escaparon": 1,
+          "alertas": 8,
+          "falsas_alarmas": 3,
+          "precision_pct": 62.5,
+          "sensibilidad_pct": 83.3
+        },
+        "PALOS BLANCOS": {
+          "meses": 36,
+          "brotes": 19,
+          "detectados": 16,
+          "se_escaparon": 3,
+          "alertas": 25,
+          "falsas_alarmas": 9,
+          "precision_pct": 64.0,
+          "sensibilidad_pct": 84.2
+        },
+        "SAN BUENAVENTURA": {
+          "meses": 36,
+          "brotes": 6,
+          "detectados": 4,
+          "se_escaparon": 2,
+          "alertas": 8,
+          "falsas_alarmas": 4,
+          "precision_pct": 50.0,
+          "sensibilidad_pct": 66.7
+        }
+      },
+      "brotes_que_empiezan": {
+        "brotes": 18,
+        "detectados": 9
+      },
+      "brotes_que_continuan": {
+        "brotes": 24,
+        "detectados": 22
+      }
+    }
+  }
+}

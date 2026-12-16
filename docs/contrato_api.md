@@ -32,6 +32,7 @@ El rol sale de la base de datos en cada petición (`app/api/deps.py`: `get_curre
 | `GET /zonas/{municipio_id}/historial` | `epidemiologo`, `admin` | TASK-021 · REQ-008 |
 | `GET /alertas` | todos | TASK-022 · REQ-009 |
 | `GET /modelo/desempeno` | `epidemiologo`, `admin` | TASK-026 · REQ-016 |
+| `GET /modelo/validacion-mensual` | `epidemiologo`, `admin` | TASK-050 · REQ-016 |
 | `POST /admin/umbrales` | `admin` | TASK-023 · REQ-010 |
 | `GET /casos/resumen` | todos | TASK-047 · REQ-008, REQ-014 |
 | `GET /panel/resumen` | todos | Pantalla de resumen · REQ-001, REQ-009 |

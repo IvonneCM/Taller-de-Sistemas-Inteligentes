@@ -838,6 +838,32 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — TASK-034 (validación retrospectiva con canal endémico)
+
+- **Hecho:** experimento en `experimentos/dengue_mensual_snis/` (SNIS 2005-2021 +
+  NASA POWER, 4 municipios piloto) y reporte en
+  `docs/task_034_validacion_retrospectiva.md`. No toca app, API ni modelo semanal.
+- **Resultado (prueba 2019-2021):** XGBoost con hiperparámetros fijos detecta 36 de
+  47 brotes, precisión 55,4 %, 10 de 18 inicios de brote. Ventaja sobre las reglas
+  simples no concluyente. AutoML no cumplió su criterio. NFR-001 no se cumple y
+  NFR-002 no es verificable con datos mensuales.
+- **Decisiones:** brote = canal endémico (cuartil 3 de 7 años, mínimo 5 casos);
+  en 2019 se suman los dos sistemas de registro (coincide con la OPS).
+- **Cerrada:** TASK-034 marcada `[x]` tras la revisión de Ivonne. Ivonne informa al
+  equipo del cambio de criterio.
+
+---
+
+## Sesión 2026-12-16 — TASK-050 (pestaña de validación mensual)
+
+- **Hecho:** `GET /modelo/validacion-mensual` (epidemiólogo y admin, solo lectura) y pestaña
+  «Validación». Los datos salen de `app/ml/artifacts/validacion_mensual_dengue.json`, que se
+  regenera con `experimentos/dengue_mensual_snis/exportar_app.py`.
+- **Verificación:** 483 pruebas de backend (45 omitidas) y 179 de interfaz en verde.
+- **Queda abierta solo la TASK-036** (pegar las limitaciones en el informe final).
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
