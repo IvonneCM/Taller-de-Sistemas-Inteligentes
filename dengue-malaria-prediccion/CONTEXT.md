@@ -849,7 +849,8 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 - **Decisiones clave:** búsqueda y reserva con orígenes disjuntos; criterio de
   promoción con margen 0,02 y mínimo de 10 positivos en la reserva; el umbral
   de decisión del modelo no lo usa `prediccion.py`.
-- **Pendiente:** confirmar con el equipo que TASK-049 no diverge de `design.md`
-  y marcarla `[x]`; opcionalmente citarla en `resultados_experimentales.md`.
+- **Cerrada 2026-12-16:** TASK-049 marcada `[x]` a pedido de Ivonne; sin divergencia
+  con `design.md` §1 (entrenamiento offline). Re-verificada ese día: `pytest tests/ml/test_automl.py`, 18 de 18 en verde.
+- **Pendiente:** opcionalmente citarla en `resultados_experimentales.md`.
   `tests/ml/test_job_semanal.py` necesita PostgreSQL en el puerto 5433 (16
   errores si está apagado; no relacionado).
