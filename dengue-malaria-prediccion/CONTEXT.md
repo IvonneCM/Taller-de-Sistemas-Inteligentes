@@ -899,3 +899,17 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 - **Pendiente:** opcionalmente citarla en `resultados_experimentales.md`.
   `tests/ml/test_job_semanal.py` necesita PostgreSQL en el puerto 5433 (16
   errores si está apagado; no relacionado).
+
+---
+
+## Sesión 2026-12-16 — Diseño de la Fase 1 en Azure (Ignacio)
+
+- **Hecho (solo diseño, ningún recurso creado):** `docs/azure/guia_accesos.md`,
+  `docs/azure/contrato_infraestructura.md`, `docs/azure/monitoreo_presupuesto.md` y la
+  sección de Azure en `.env.example`. IGNACIO-1, 2 y 7 siguen abiertas hasta ejecutarse.
+- **Decisiones:** Azure for Students de otro integrante, que solo crea
+  `rg-gatobyte-prod`, registra proveedores y da rol Owner sobre el grupo a los demás;
+  presupuesto del grupo de USD 10 al mes; prueba de disponibilidad solo la semana de la
+  defensa.
+- **Pendiente:** región permitida por la política; comprobar si la suscripción admite
+  presupuestos; llevar `CORS_ORIGINS` (`origin/ivonne2`) a `main`; ADR-008.
