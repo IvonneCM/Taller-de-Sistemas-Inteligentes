@@ -1,0 +1,104 @@
+{
+  "filas_desarrollo": 336,
+  "brotes_desarrollo": 68,
+  "filas_prueba": 144,
+  "brotes_prueba": 47,
+  "variables": 32,
+  "mejores_hiperparametros": {
+    "max_depth": 2,
+    "n_estimators": 275,
+    "learning_rate": 0.1099020164033501,
+    "min_child_weight": 6,
+    "subsample": 0.6416208753494151,
+    "colsample_bytree": 0.6533274481720506,
+    "reg_lambda": 1.7224407611163577,
+    "reg_alpha": 0.14410560637878295,
+    "gamma": 1.2313081272086106
+  },
+  "modelos": {
+    "Regla: hubo brote el mes pasado": {
+      "pr_auc": 0.4977836879432624,
+      "roc_auc": 0.7105724939679754,
+      "f1": 0.6105263157894737,
+      "precision": 0.6041666666666666,
+      "recall": 0.6170212765957447,
+      "balanced_accuracy": 0.7105724939679754,
+      "aciertos": 29,
+      "falsas_alarmas": 19,
+      "se_escaparon": 18,
+      "tranquilos_bien": 78,
+      "umbral": 0.5
+    },
+    "Regla: casos recientes": {
+      "pr_auc": 0.542775982818679,
+      "roc_auc": 0.7552094757622285,
+      "f1": 0.6330935251798561,
+      "precision": 0.4782608695652174,
+      "recall": 0.9361702127659575,
+      "balanced_accuracy": 0.7206624259706076,
+      "aciertos": 44,
+      "falsas_alarmas": 48,
+      "se_escaparon": 3,
+      "tranquilos_bien": 49,
+      "umbral": 3.0
+    },
+    "Regla: casos recientes vs canal": {
+      "pr_auc": 0.6384180179029465,
+      "roc_auc": 0.7853695985961835,
+      "f1": 0.6122448979591837,
+      "precision": 0.5882352941176471,
+      "recall": 0.6382978723404256,
+      "balanced_accuracy": 0.7109015134898005,
+      "aciertos": 30,
+      "falsas_alarmas": 21,
+      "se_escaparon": 17,
+      "tranquilos_bien": 76,
+      "umbral": 1.0769230769230769
+    },
+    "XGBoost sin AutoML": {
+      "pr_auc": 0.6608599839860921,
+      "roc_auc": 0.7859179644658916,
+      "f1": 0.6428571428571429,
+      "precision": 0.5538461538461539,
+      "recall": 0.7659574468085106,
+      "balanced_accuracy": 0.7334941873217811,
+      "aciertos": 36,
+      "falsas_alarmas": 29,
+      "se_escaparon": 11,
+      "tranquilos_bien": 68,
+      "umbral": 0.2156485617160797
+    },
+    "XGBoost con AutoML": {
+      "pr_auc": 0.6172526979347976,
+      "roc_auc": 0.7795569203772758,
+      "f1": 0.6194690265486725,
+      "precision": 0.5303030303030303,
+      "recall": 0.7446808510638298,
+      "balanced_accuracy": 0.7125466110989251,
+      "aciertos": 35,
+      "falsas_alarmas": 31,
+      "se_escaparon": 12,
+      "tranquilos_bien": 66,
+      "umbral": 0.2269502580165863
+    }
+  },
+  "mejor_regla_pr_auc": "Regla: casos recientes vs canal",
+  "mejor_regla_f1": "Regla: casos recientes",
+  "cumple_criterio": false,
+  "ic95_automl_menos_regla_pr": [
+    -0.12642599651710842,
+    0.07691581265105728
+  ],
+  "ic95_automl_menos_regla_f1": [
+    -0.09336407760596395,
+    0.06853095160184881
+  ],
+  "ic95_sin_automl_menos_regla_pr": [
+    -0.07399572501769337,
+    0.10989929277709046
+  ],
+  "ic95_sin_automl_menos_regla_f1": [
+    -0.08547008547008539,
+    0.10970449874378778
+  ]
+}
