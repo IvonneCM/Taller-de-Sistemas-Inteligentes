@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from app.api.routes import admin, alertas, boletines, campanas, casos, health, modelo, municipios, panel, zonas
 from app.api.routes.auth import router as auth_router
-from app.core import cabeceras_seguridad, observabilidad
+from app.core import cabeceras_seguridad, cors, observabilidad
 from app.core.config import get_settings
 
 observabilidad.configure_logging(get_settings().LOG_LEVEL)
@@ -26,6 +26,7 @@ app = FastAPI(
 
 observabilidad.instalar(app)
 cabeceras_seguridad.instalar(app)  # va despues: queda como capa exterior y cubre tambien los errores
+cors.instalar(app, get_settings().CORS_ORIGINS)
 
 app.include_router(health.router)
 app.include_router(zonas.router)

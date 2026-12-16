@@ -5,6 +5,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from app.ml.evaluacion_alertas import construir_justificacion
+from app.services.alertas import justificacion_resumida
 from tests.api.conftest import ROLES
 from tests.api.helpers import (
     VARIABLES_EJEMPLO, cabeceras, crear_alerta, crear_modelo, crear_prediccion,
@@ -47,7 +49,7 @@ def test_sin_alertas_devuelve_lista_vacia(client):
 
 
 def test_lista_las_mas_recientes_primero_con_justificacion_y_variables(client, alertas):
-    cuerpo = client.get("/alertas", headers=cabeceras("autoridad")).json()
+    cuerpo = client.get("/alertas", headers=cabeceras("epidemiologo")).json()
 
     assert [a["id"] for a in cuerpo] == [
         alertas["gua_malaria"].id, alertas["ixi_dengue"].id, alertas["gua_dengue"].id,
@@ -64,6 +66,34 @@ def test_lista_las_mas_recientes_primero_con_justificacion_y_variables(client, a
     for alerta in cuerpo:
         assert alerta["justificacion"].strip()
         assert len(alerta["variables_explicativas"]) >= 1
+
+
+@pytest.mark.parametrize("rol", ["autoridad", "sedes", "coordinador_municipal"])
+def test_roles_no_tecnicos_no_reciben_variables_ni_en_el_texto(
+    client, db_session, dengue, modelo, guayaramerin, rol
+):
+    prediccion = crear_prediccion(db_session, municipio=guayaramerin, enfermedad=dengue,
+                                  modelo=modelo, probabilidad=85, generada=BASE)
+    crear_alerta(db_session, prediccion, justificacion=construir_justificacion(
+        [{"variable": "casos_dengue_lag2", "peso": 0.42}], probabilidad_pct=85, umbral=70))
+
+    [alerta] = client.get("/alertas", headers=cabeceras(rol)).json()
+
+    assert alerta["variables_explicativas"] == []
+    assert alerta["justificacion"] == (
+        "Probabilidad de brote del 85.0% supera el umbral configurado (70.0%)."
+    )
+
+
+@pytest.mark.parametrize("rol", ["epidemiologo", "admin"])
+def test_roles_tecnicos_reciben_variables_y_justificacion_completa(client, alertas, rol):
+    cuerpo = client.get("/alertas", headers=cabeceras(rol)).json()
+    assert all(a["variables_explicativas"] for a in cuerpo)
+
+
+def test_justificacion_solo_con_factores_queda_generica():
+    texto = construir_justificacion([{"variable": "casos_dengue_lag2", "peso": 0.42}])
+    assert "casos_dengue" not in justificacion_resumida(texto)
 
 
 def test_filtra_por_zona(client, alertas, guayaramerin):

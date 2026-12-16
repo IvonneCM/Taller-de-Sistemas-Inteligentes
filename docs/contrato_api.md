@@ -88,6 +88,8 @@ Sin predicciones o sin brotes confirmados las métricas son `null` y `estado` va
 
 ### `GET /alertas`
 
+> Solo `epidemiologo` y `admin` reciben `variables_explicativas` y la justificación completa. Para los demás roles `variables_explicativas` es `[]` y `justificacion` llega sin los factores SHAP (REQ-007).
+
 Query opcional: `municipio_id`, `enfermedad_id`, `desde`, `hasta` (sobre la fecha de emisión, UTC), `limite` (1-500, por defecto 100), `desplazamiento` y `solo_vigentes` (booleano, por defecto `false`). Las más recientes primero. Cada alerta trae `justificacion`, `variables_explicativas` (REQ-005) y `fecha_estimada_riesgo` (`YYYY-MM-DD`, fecha objetivo de la predicción). Una alerta cuya predicción no tenga variables no se publica.
 
 Con `solo_vigentes=false` u omitido se conserva la selección anterior. Con `true`, antes de paginar, se exige que la alerta corresponda a la última predicción del municipio y enfermedad entre **todas** las predicciones (generación descendente y desempate por ID descendente), que la fecha objetivo sea mayor o igual a hoy UTC, y que tenga justificación no vacía y explicaciones válidas. Cada explicación debe tener una variable de texto no vacía y un peso numérico; se admiten pesos negativos y cero. Una predicción nueva sin alerta también sustituye a la anterior. Los filtros de emisión no reactivan predicciones anteriores. No se restringe el horizonte.

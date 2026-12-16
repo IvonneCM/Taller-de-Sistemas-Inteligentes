@@ -883,6 +883,16 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — CORS y recorte de SHAP en `/alertas` (pedido de Adriana)
+
+- **Hecho:** `CORS_ORIGINS` (dominios separados por comas; sin la variable no hay CORS) y
+  `GET /alertas` devuelve variables SHAP solo a epidemiólogo y admin. Al resto le llega
+  `variables_explicativas: []` y la justificación sin los factores. `design.md` actualizado.
+- **Pendiente:** poner `CORS_ORIGINS` en la API de Azure con el dominio de la web; ajuste de la
+  pantalla de alertas (Adriana); revisar el mapa en la rama `adriii`; `/zonas/riesgo` (M-18).
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
