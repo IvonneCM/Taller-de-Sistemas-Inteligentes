@@ -12,6 +12,7 @@ import { Cargando } from "./components/Estado.jsx";
 import { Historial } from "./components/Historial.jsx";
 import { Resumen } from "./components/Resumen.jsx";
 import { Segmentado } from "./components/Segmentado.jsx";
+import { ValidacionMensual } from "./components/ValidacionMensual.jsx";
 import { VistaMapa } from "./components/VistaMapa.jsx";
 
 const CLAVE_ENFERMEDAD = "siptb.enfermedad";
@@ -51,7 +52,7 @@ function Aplicacion() {
     { valor: "mapa", etiqueta: "Mapa" },
     { valor: "alertas", etiqueta: "Alertas" },
     ...(veCampanas(usuario.rol) ? [{ valor: "campanas", etiqueta: "Campañas" }] : []),
-    ...(esTecnico(usuario.rol) ? [{ valor: "historial", etiqueta: "Historial" }, { valor: "datos", etiqueta: "Datos" }] : []),
+    ...(esTecnico(usuario.rol) ? [{ valor: "historial", etiqueta: "Historial" }, { valor: "validacion", etiqueta: "Validación" }, { valor: "datos", etiqueta: "Datos" }] : []),
   ];
   const datosGuardados = () => { panel.recargar(); casos.recargar(); };
 
@@ -59,7 +60,7 @@ function Aplicacion() {
     <div className="app">
       <Barra
         usuario={usuario} enfermedad={enfermedad} alCambiarEnfermedad={elegirEnfermedad} alSalir={cerrar}
-        mostrarEnfermedad={!["campanas", "resumen", "datos"].includes(vista)}
+        mostrarEnfermedad={!["campanas", "resumen", "datos", "validacion"].includes(vista)}
       />
       <main className="contenido">
         <div className="vistas">
@@ -70,6 +71,7 @@ function Aplicacion() {
         {vista === "alertas" && <Alertas key={enfermedad} {...paneles} irA={setVista} alCambiarEnfermedad={elegirEnfermedad} />}
         {vista === "campanas" && <Campanas usuario={usuario} />}
         {vista === "historial" && esTecnico(usuario.rol) && <Historial key={enfermedad} {...paneles} />}
+        {vista === "validacion" && esTecnico(usuario.rol) && <ValidacionMensual />}
         {vista === "datos" && esTecnico(usuario.rol) && (
           <CargaBoletin ultimaSemana={panel.datos?.dengue?.ultima_semana} alGuardar={datosGuardados} />
         )}

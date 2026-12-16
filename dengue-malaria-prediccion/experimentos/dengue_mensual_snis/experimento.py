@@ -9,8 +9,11 @@ Protocolo (NFR-001, NFR-002; exploratorio, no toca el modelo de la app):
 - Criterio fijado antes de correr: AutoML "funciona" si supera a la mejor
   regla simple en PR-AUC Y en F1 por al menos 0,02 en la prueba.
 
-Uso: python experimento.py              (serie principal)
-     python experimento.py --ambos-2019  (sensibilidad: suma los dos sistemas)
+En 2019 conviven dos sistemas de registro. La serie principal suma ambos
+(así coincide con lo reportado a la OPS, ver cruce_ops.py).
+
+Uso: python experimento.py                    (serie principal)
+     python experimento.py --solo-nuevo-2019  (sensibilidad: 2019 sin el sistema viejo)
 """
 
 from __future__ import annotations
@@ -39,6 +42,7 @@ MIN_CASOS = 5
 INICIO, FIN_DESARROLLO = 2012, 2018
 ANIOS_VALIDACION = [2015, 2016, 2017, 2018]
 MARGEN = 0.02
+GANADOR = "XGBoost sin AutoML"
 CLIMA = ["temp_media", "temp_min", "temp_max", "humedad", "lluvia_mm_dia"]
 
 
@@ -164,6 +168,32 @@ def intervalo_diferencia(prueba, a, b, n=3000) -> dict:
     return {"pr_auc": q(d_pr), "f1": q(d_f1)}
 
 
+def desglose(prueba: pd.DataFrame, pred: np.ndarray) -> dict:
+    """Desempeño por municipio y según si el brote empieza o continúa."""
+    def contar(mascara):
+        y, p = prueba.brote.to_numpy()[mascara] == 1, pred[mascara]
+        tp, fp, fn = int((y & p).sum()), int((~y & p).sum()), int((y & ~p).sum())
+        return {
+            "meses": int(mascara.sum()), "brotes": tp + fn, "detectados": tp,
+            "se_escaparon": fn, "alertas": tp + fp, "falsas_alarmas": fp,
+            "precision_pct": round(100 * tp / (tp + fp), 1) if tp + fp else None,
+            "sensibilidad_pct": round(100 * tp / (tp + fn), 1) if tp + fn else None,
+        }
+
+    municipio = prueba.municipio.to_numpy()
+    brote = prueba.brote.to_numpy() == 1
+    venia = prueba.brote_mes_anterior.to_numpy() == 1
+
+    def por_tipo(mascara):
+        return {"brotes": int(mascara.sum()), "detectados": int((mascara & pred).sum())}
+
+    return {
+        "por_municipio": {m: contar(municipio == m) for m in sorted(set(municipio))},
+        "brotes_que_empiezan": por_tipo(brote & ~venia),
+        "brotes_que_continuan": por_tipo(brote & venia),
+    }
+
+
 def correr(panel: pd.DataFrame, sufijo: str) -> dict:
     datos, cols = construir(panel)
     des = datos[datos.mes.dt.year <= FIN_DESARROLLO]
@@ -215,19 +245,20 @@ def correr(panel: pd.DataFrame, sufijo: str) -> dict:
         "ic95_sin_automl_menos_regla_f1": intervalo_diferencia(
             pru, salida["XGBoost sin AutoML"], salida[r_f1])["f1"],
     }
+    resumen["desglose"] = {k: desglose(pru, p) for k, (_, p, _) in salida.items()}
     RES.mkdir(exist_ok=True)
     (RES / f"metricas{sufijo}.json").write_text(
         json.dumps(resumen, indent=2, ensure_ascii=False), encoding="utf-8")
 
     if not sufijo:
-        ganador = modelos["XGBoost con AutoML"]
+        ganador = modelos[GANADOR]
         sv = shap.TreeExplainer(ganador)(pru[cols])
         margen = ganador.predict(pru[cols], output_margin=True)
         error = np.abs(sv.base_values + sv.values.sum(axis=1) - margen).max()
         if error > 1e-3:
             raise RuntimeError(f"SHAP no es aditivo: error {error}")
         shap.summary_plot(sv.values, pru[cols], max_display=15, show=False)
-        plt.title("Qué usa el modelo con AutoML (SHAP, prueba 2019-2021)")
+        plt.title(f"Qué usa el modelo ganador: {GANADOR} (SHAP, 2019-2021)")
         plt.tight_layout()
         plt.savefig(RES / "shap.png", dpi=130)
         plt.close()
@@ -250,12 +281,12 @@ def correr(panel: pd.DataFrame, sufijo: str) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--ambos-2019", action="store_true")
+    ap.add_argument("--solo-nuevo-2019", action="store_true")
     args = ap.parse_args()
     panel = pd.read_csv(AQUI / "datos" / "panel_mensual.csv", parse_dates=["mes"])
-    if args.ambos_2019:
+    if not args.solo_nuevo_2019:
         panel["casos"] = panel.casos_ambos
-    r = correr(panel, "_ambos_2019" if args.ambos_2019 else "")
+    r = correr(panel, "_solo_nuevo_2019" if args.solo_nuevo_2019 else "")
     print(f"desarrollo: {r['filas_desarrollo']} filas, {r['brotes_desarrollo']} brotes")
     print(f"prueba:     {r['filas_prueba']} filas, {r['brotes_prueba']} brotes\n")
     t = pd.DataFrame(r["modelos"]).T[
@@ -266,3 +297,9 @@ if __name__ == "__main__":
     print("IC95 AutoML - mejor regla, F1:    ", np.round(r["ic95_automl_menos_regla_f1"], 3), r["mejor_regla_f1"])
     print("IC95 sin AutoML - mejor regla, PR-AUC:", np.round(r["ic95_sin_automl_menos_regla_pr"], 3))
     print("IC95 sin AutoML - mejor regla, F1:    ", np.round(r["ic95_sin_automl_menos_regla_f1"], 3))
+    d = r["desglose"][GANADOR]
+    print(f"\n{GANADOR}, por municipio:")
+    print(pd.DataFrame(d["por_municipio"]).T.to_string())
+    for k, v in r["desglose"].items():
+        e, c = v["brotes_que_empiezan"], v["brotes_que_continuan"]
+        print(f"{k:34s} empiezan {e['detectados']:2d}/{e['brotes']}   continúan {c['detectados']:2d}/{c['brotes']}")

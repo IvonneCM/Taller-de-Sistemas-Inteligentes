@@ -170,6 +170,7 @@
 .insignia::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .insignia.riesgo-bajo { background: var(--riesgo-bajo-tinte); color: var(--riesgo-bajo-texto); }
 .insignia.riesgo-medio { background: var(--riesgo-medio-tinte); color: var(--riesgo-medio-texto); }
+.insignia.neutra { background: var(--pista); color: var(--texto); }
 .insignia.riesgo-alto { background: var(--riesgo-alto-tinte); color: var(--riesgo-alto-texto); }
 
 .leyenda { display: flex; gap: var(--e-md); flex-wrap: wrap; }
