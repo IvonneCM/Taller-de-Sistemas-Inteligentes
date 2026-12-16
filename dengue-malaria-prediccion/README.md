@@ -388,6 +388,15 @@ Taller-de-Sistemas-Inteligentes/
   municipios con cruce de datos real (Guayaramerín, Ixiamas, Palos Blancos,
   San Buenaventura) son la referencia usada hasta ahora (ver `design.md` §10).
 
+## Limitaciones
+
+- El modelo predice la presencia de **al menos un caso** de dengue en el municipio, no un brote.
+- **Malaria no tiene modelo**: la fuente solo entrega un acumulado por municipio.
+- El modelo de dengue usa solo **13 semanas** de datos de 2026.
+- En t+3 no hay una ventaja demostrada sobre la regla simple de «casos recientes».
+
+Resumen: [`../docs/limitaciones_resumen_informe.md`](../docs/limitaciones_resumen_informe.md) · documento completo: [`../docs/limitaciones_informe_final.md`](../docs/limitaciones_informe_final.md).
+
 ## Estado del desarrollo del backend
 
 El backend ya está en desarrollo activo. El orden de trabajo y las tareas
