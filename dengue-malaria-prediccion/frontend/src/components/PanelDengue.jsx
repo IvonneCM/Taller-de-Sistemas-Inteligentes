@@ -1,3 +1,4 @@
+import { AvisoRanking } from "./AvisoRanking.jsx";
 import { useCallback } from "react";
 import { pedir } from "../api.js";
 import {
@@ -127,6 +128,8 @@ export function PanelDengue({ carga, casos, usuario, seleccionado, alSeleccionar
           {["alto", "medio", "bajo"].map((n) => <Insignia key={n} nivel={n} />)}
         </div>
       </div>
+
+      <AvisoRanking />
 
       {elegida && <DetalleZona zona={elegida} usuario={usuario} casos={casos} />}
 

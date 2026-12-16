@@ -864,6 +864,16 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — IVONNE-5 (advertencia del ranking municipal, M-20)
+
+- **Hecho:** componente `AvisoRanking` en Resumen, mapa de dengue (municipio y departamento) y
+  Campañas. No sale en malaria (ordena por casos observados) ni en Alertas (ordena por fecha).
+- **Decisión:** mostrar con advertencia en vez de ocultar. Vale para el prototipo; antes de un uso
+  real en SEDES habría que ocultar el orden o reemplazarlo por uno validado. M-20 sigue abierto.
+- **Verificación:** 182 pruebas de interfaz en verde.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
