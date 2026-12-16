@@ -390,8 +390,8 @@ considerarse listo para el piloto.*
       las limitaciones conocidas (sesgo de vigilancia, retraso de reporte,
       cobertura climática irregular) y cómo el sistema las mitiga
       parcialmente.
-      *Verificación:* sección de limitaciones presente en el informe final.
-      *Estado 2026-10-26 (sin marcar):* responsable del reparto: Adriana. Hay un texto base en [`docs/limitaciones_informe_final.md`](../docs/limitaciones_informe_final.md) para ella: las tres limitaciones pedidas (sesgo de vigilancia, retraso de reporte, cobertura climática irregular) con lo que el sistema mitiga y lo que no, más las del modelo, el alcance y la seguridad, basadas en `docs/risk_register.md` M-01 a M-18. **Falta que Adriana lo revise y lo pegue en el informe final** (documento fuera del repositorio); la tarea se marca cuando esté ahí.
+      *Verificación:* sección de limitaciones presente en los .md del repositorio y revisada por el equipo.
+      *Estado 2026-12-16 (sin marcar):* el equipo entrega la documentación en los `.md` del repositorio, sin un informe aparte. La sección de limitaciones es [`docs/limitaciones_resumen_informe.md`](../docs/limitaciones_resumen_informe.md), con el detalle en [`docs/limitaciones_informe_final.md`](../docs/limitaciones_informe_final.md) (las tres limitaciones pedidas con lo que el sistema mitiga y lo que no, más las del modelo, el alcance y la seguridad, basadas en `docs/risk_register.md` M-01 a M-18), y está enlazada desde la sección «Limitaciones» del README. **Pendiente una sola condición: la revisión del equipo**; la tarea se marca cuando esté hecha.
 
 ---
 
