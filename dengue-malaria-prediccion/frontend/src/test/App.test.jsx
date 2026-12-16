@@ -41,17 +41,18 @@ const RIESGO = [
   { ...zona(1, "GUAYARAMERIN", "BENI"), enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "medio", probabilidad_pct: 44.39, nivel_confianza: "alto", fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16" },
   { ...zona(2, "IXIAMAS", "LA PAZ"), enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "bajo", probabilidad_pct: 15.46, nivel_confianza: "alto", fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16" },
 ];
-const prediccion = (vista) => ({
+const VARIABLES = [
+  { variable: "precipitacion_total_mm_lag2", peso: 0.4 },
+  { variable: "temperatura_media_media_movil_4sem", peso: -0.29 },
+];
+const prediccion = (vista, variables = VARIABLES) => ({
   vista, municipio_id: 1, municipio: "GUAYARAMERIN", departamento_id: 1, departamento: "BENI",
   predicciones: [{
     enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "medio", probabilidad_pct: 44.39, nivel_confianza: "alto",
     fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16",
     ...(vista === "completa" ? {
       prediccion_id: 5, modelo_id: 1, modelo_nombre: "xgboost_baseline_dengue_t3", modelo_version: "v1",
-      variables_explicativas: [
-        { variable: "precipitacion_total_mm_lag2", peso: 0.4 },
-        { variable: "temperatura_media_media_movil_4sem", peso: -0.29 },
-      ],
+      variables_explicativas: variables,
     } : {}),
   }],
 });
@@ -98,7 +99,7 @@ async function montarEnMapa() {
   await userEvent.click(await screen.findByRole("tab", { name: "Mapa" }));
 }
 
-function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = RANKING, riesgo = RIESGO } = {}) {
+function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = RANKING, riesgo = RIESGO, variables = VARIABLES } = {}) {
   restaurarSesion.mockResolvedValue({ id: 1, rol });
   pedir.mockImplementation(async (ruta) => {
     if (fallo && ruta === fallo.ruta) throw fallo.error;
@@ -108,7 +109,7 @@ function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = R
     if (ruta === "/alertas") return alertas;
     if (ruta === "/campanas/priorizacion") return ranking;
     if (/^\/municipios\/\d+\/recursos$/.test(ruta)) return RECURSOS;
-    if (ruta === "/zonas/1/prediccion") return prediccion(["epidemiologo", "admin"].includes(rol) ? "completa" : "resumida");
+    if (ruta === "/zonas/1/prediccion") return prediccion(["epidemiologo", "admin"].includes(rol) ? "completa" : "resumida", variables);
     if (ruta === "/zonas/1/historial") return { predicciones: [], brotes_confirmados: [], ventana_correlacion_dias: 7 };
     throw new Error(`ruta no simulada: ${ruta}`);
   });
@@ -244,6 +245,48 @@ describe("vista de dengue", () => {
     expect(await screen.findByText(/disponible para epidemiólogos/)).toBeInTheDocument();
     expect(screen.queryByText("Qué influyó en esta predicción")).not.toBeInTheDocument();
     expect(screen.getByText("44 %", { selector: ".valor" })).toBeInTheDocument(); // REQ-003 también aquí
+  });
+});
+
+describe("avisos del mapa y variables SHAP por rol", () => {
+  const TRES_O_MAS = [
+    ...VARIABLES,
+    { variable: "humedad_media_lag1", peso: 0.12 },
+    { variable: "casos_dengue_lag1", peso: 0.08 },
+  ];
+
+  it("dengue: avisa que el modelo cubre solo dengue y 13 semanas de historia", async () => {
+    simular();
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    expect(await screen.findByRole("note")).toHaveTextContent("El modelo cubre solo dengue y usa 13 semanas de historia.");
+    expect(screen.queryByText("Malaria no tiene modelo predictivo.")).not.toBeInTheDocument();
+  });
+
+  it("malaria: avisa que no tiene modelo predictivo", async () => {
+    simular();
+    await montarEnMapa();
+    expect(await screen.findByRole("note")).toHaveTextContent("Malaria no tiene modelo predictivo.");
+    expect(screen.queryByText(/usa 13 semanas de historia/)).not.toBeInTheDocument();
+  });
+
+  it("el epidemiólogo ve al menos 3 variables SHAP al abrir un municipio", async () => {
+    simular({ rol: "epidemiologo", variables: TRES_O_MAS });
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Guayaramerín/ }));
+    const lista = await screen.findByRole("list", { name: "Variables que más influyeron" });
+    expect(within(lista).getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("la autoridad ve 0 variables SHAP en ese mismo panel", async () => {
+    simular({ rol: "autoridad", variables: TRES_O_MAS });
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Guayaramerín/ }));
+    expect(await screen.findByText(/disponible para epidemiólogos/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Variables que más influyeron" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Precipitación, hace 2 semanas")).not.toBeInTheDocument();
   });
 });
 

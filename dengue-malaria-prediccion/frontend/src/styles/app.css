@@ -61,6 +61,11 @@
   display: grid; gap: var(--e-sm); padding: var(--e-md) var(--e-lg);
   background: var(--info-tinte); border-radius: var(--radio-tarjeta);
 }
+.aviso-mapa {
+  padding: var(--e-sm) var(--e-md); border-radius: var(--radio-control);
+  background: var(--info-tinte); color: var(--texto); font: var(--t-fila);
+}
+.leyenda-mapa .nota-leyenda { color: var(--texto-2); max-width: 16rem; }
 .aviso h3 { font: var(--t-fila); font-weight: 600; }
 .aviso p { font: var(--t-fila); color: var(--texto-2); }
 

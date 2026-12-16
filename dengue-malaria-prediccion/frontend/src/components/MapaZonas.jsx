@@ -98,9 +98,9 @@ export function MapaZonas({ puntos, seleccionado, alSeleccionar, descripcion, le
       </MapContainer>
       {leyenda.length > 0 && (
         <div className="leyenda-mapa" aria-label="Leyenda del mapa">
-          {leyenda.map((l) => (
-            <span className="item" key={l.variable}><i style={{ background: leerColor(l.variable) }} />{l.etiqueta}</span>
-          ))}
+          {leyenda.map((l) => (l.nota
+            ? <span className="item nota-leyenda" key={l.etiqueta}>{l.etiqueta}</span>
+            : <span className="item" key={l.variable}><i style={{ background: leerColor(l.variable) }} />{l.etiqueta}</span>))}
         </div>
       )}
     </div>
