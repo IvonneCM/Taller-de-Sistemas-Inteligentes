@@ -864,6 +864,35 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — IVONNE-5 (advertencia del ranking municipal, M-20)
+
+- **Hecho:** componente `AvisoRanking` en Resumen, mapa de dengue (municipio y departamento) y
+  Campañas. No sale en malaria (ordena por casos observados) ni en Alertas (ordena por fecha).
+- **Decisión:** mostrar con advertencia en vez de ocultar. Vale para el prototipo; antes de un uso
+  real en SEDES habría que ocultar el orden o reemplazarlo por uno validado. M-20 sigue abierto.
+- **Verificación:** 182 pruebas de interfaz en verde.
+
+---
+
+## Sesión 2026-12-16 — IVONNE-6 (reentrenamiento y versión, parte escrita)
+
+- **Hecho:** `docs/reentrenamiento_y_version_modelo.md` (en `docs/` de la raíz).
+- **Pendiente, con Azure:** la lista de la sección 4 de ese documento. **Leerla antes de
+  desplegar:** el secreto `DATABASE_URL` del workflow apunta a Neon y la imagen `ml` no incluye
+  el CSV que lee el job semanal. IVONNE-6 no está cerrada.
+
+---
+
+## Sesión 2026-12-16 — CORS y recorte de SHAP en `/alertas` (pedido de Adriana)
+
+- **Hecho:** `CORS_ORIGINS` (dominios separados por comas; sin la variable no hay CORS) y
+  `GET /alertas` devuelve variables SHAP solo a epidemiólogo y admin. Al resto le llega
+  `variables_explicativas: []` y la justificación sin los factores. `design.md` actualizado.
+- **Pendiente:** poner `CORS_ORIGINS` en la API de Azure con el dominio de la web; ajuste de la
+  pantalla de alertas (Adriana); revisar el mapa en la rama `adriii`; `/zonas/riesgo` (M-18).
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),

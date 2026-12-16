@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     ENVIRONMENT: str = "development"
+    # Dominios de la interfaz que pueden llamar a la API, separados por comas.
+    CORS_ORIGINS: str = ""
     # TASK-040 (NFR-003): diagnostico y limites de espera ante una base lenta o caida.
     LOG_LEVEL: str = "INFO"
     DB_CONNECT_TIMEOUT_SECONDS: int = 5

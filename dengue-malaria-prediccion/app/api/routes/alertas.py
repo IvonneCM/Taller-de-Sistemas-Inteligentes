@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.api.roles import ROLES_DETALLE_COMPLETO
 from app.core.database import get_db
 from app.models import Usuario
 from app.schemas.alertas import AlertaOut
@@ -27,11 +28,12 @@ def listar_alertas(
     solo_vigentes: bool = Query(
         False, description="Solo alertas de la última predicción municipal por enfermedad, con fecha objetivo no vencida (UTC). No indica atención o resolución."
     ),
-    _usuario: Usuario = Depends(get_current_user),
+    usuario: Usuario = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Alertas emitidas, las mas recientes primero. Cada una incluye su
-    justificacion y sus variables explicativas (REQ-005)."""
+    """Alertas emitidas, las mas recientes primero, todas con justificacion
+    (REQ-005). Solo epidemiologo y admin reciben las variables SHAP; al resto se
+    le quitan aqui, de la lista y del texto (REQ-007)."""
     if desde is not None and hasta is not None and desde > hasta:
         raise HTTPException(status_code=422, detail="`desde` no puede ser posterior a `hasta`.")
     return servicio_alertas.listar_alertas(
@@ -43,4 +45,5 @@ def listar_alertas(
         limite=limite,
         desplazamiento=desplazamiento,
         solo_vigentes=solo_vigentes,
+        detalle_completo=usuario.rol.nombre in ROLES_DETALLE_COMPLETO,
     )

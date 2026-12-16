@@ -1,3 +1,4 @@
+import { AvisoRanking } from "./AvisoRanking.jsx";
 import { useCallback, useState } from "react";
 import { pedir } from "../api.js";
 import { fechaLarga, formatearPorcentaje, nombreZona, veRecursos } from "../format.js";
@@ -64,6 +65,8 @@ export function Campanas({ usuario }) {
           menos un caso, no la gravedad de un brote.
         </p>
       </div>
+
+      <AvisoRanking />
 
       <div className="tarjeta tarjeta-lista">
         <ol className="lista-zonas ranking">
