@@ -874,6 +874,15 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — IVONNE-6 (reentrenamiento y versión, parte escrita)
+
+- **Hecho:** `docs/reentrenamiento_y_version_modelo.md` (en `docs/` de la raíz).
+- **Pendiente, con Azure:** la lista de la sección 4 de ese documento. **Leerla antes de
+  desplegar:** el secreto `DATABASE_URL` del workflow apunta a Neon y la imagen `ml` no incluye
+  el CSV que lee el job semanal. IVONNE-6 no está cerrada.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
