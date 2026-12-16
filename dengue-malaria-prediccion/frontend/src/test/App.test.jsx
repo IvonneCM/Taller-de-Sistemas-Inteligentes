@@ -272,15 +272,33 @@ describe("avisos del mapa y variables SHAP por rol", () => {
     simular();
     await montarEnMapa();
     await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
-    expect(await screen.findByRole("note")).toHaveTextContent("El modelo cubre solo dengue y usa 13 semanas de historia.");
+    await screen.findAllByRole("note");
+    const notas = () => screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas()).toContain("El modelo cubre solo dengue y usa 13 semanas de historia.");
+    expect(notas()).not.toContain("Malaria no tiene modelo predictivo.");
     expect(screen.queryByText("Malaria no tiene modelo predictivo.")).not.toBeInTheDocument();
+  });
+
+  it("dengue: el aviso del ranking también se ve, aparte del aviso del mapa", async () => {
+    simular();
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    expect(await screen.findByText("El orden entre municipios todavía no es confiable")).toBeInTheDocument();
+    const notas = screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas.some((t) => t.includes("El modelo cubre solo dengue"))).toBe(true);
+    expect(notas.some((t) => t.includes("El orden entre municipios todavía no es confiable"))).toBe(true);
   });
 
   it("malaria: avisa que no tiene modelo predictivo", async () => {
     simular();
     await montarEnMapa();
-    expect(await screen.findByRole("note")).toHaveTextContent("Malaria no tiene modelo predictivo.");
+    await screen.findAllByRole("note");
+    const notas = screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas).toContain("Malaria no tiene modelo predictivo.");
+    expect(notas.some((t) => t.includes("usa 13 semanas de historia"))).toBe(false);
     expect(screen.queryByText(/usa 13 semanas de historia/)).not.toBeInTheDocument();
+    // Malaria no tiene ranking del modelo: no aplica el aviso de orden entre municipios.
+    expect(screen.queryByText("El orden entre municipios todavía no es confiable")).not.toBeInTheDocument();
   });
 
   it("el epidemiólogo ve al menos 3 variables SHAP al abrir un municipio", async () => {
@@ -389,6 +407,99 @@ describe("vistas y permisos", () => {
     expect(await screen.findByText("Lluvia reciente y casos en alza.")).toBeInTheDocument();
     expect(screen.getByText(/Precipitación, hace 2 semanas/)).toBeInTheDocument();
     expect(screen.getByText("82 %")).toBeInTheDocument();
+  });
+});
+
+describe("pestañas y acciones por rol (ADRIANA-2)", () => {
+  const BASE = ["Resumen", "Mapa", "Alertas"];
+  const TODAS = ["Resumen", "Mapa", "Alertas", "Campañas", "Historial", "Validación", "Datos"];
+  const ESPERADO = {
+    autoridad: BASE,
+    sedes: [...BASE, "Campañas"],
+    coordinador_municipal: [...BASE, "Campañas"],
+    epidemiologo: [...BASE, "Historial", "Validación", "Datos"],
+    admin: [...BASE, "Historial", "Validación", "Datos"],
+  };
+
+  it.each(Object.keys(ESPERADO))("%s: ve exactamente sus pestañas", async (rol) => {
+    simular({ rol });
+    render(<App />);
+    await screen.findByRole("tab", { name: "Alertas" });
+    const visibles = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(visibles).toEqual(TODAS.filter((t) => ESPERADO[rol].includes(t)));
+  });
+
+  it.each(Object.keys(ESPERADO))("%s: al abrir sus pestañas solo pide rutas que su rol permite", async (rol) => {
+    const PERMITIDO = {
+      "/campanas/priorizacion": ["sedes", "coordinador_municipal"],
+      "/zonas/1/historial": ["epidemiologo", "admin"],
+      "/modelo/validacion-mensual": ["epidemiologo", "admin"],
+    };
+    simular({ rol });
+    pedir.mockImplementation(async (ruta) => {
+      if (ruta === "/modelo/validacion-mensual") return { definicion_brote: "Definición de prueba.", fuente: "Fuente de prueba", predicciones: [] };
+      if (ruta === "/panel/resumen") return PANEL;
+      if (ruta === "/casos/resumen") return CASOS;
+      if (ruta === "/zonas/riesgo") return RIESGO;
+      if (ruta === "/alertas") return [];
+      if (ruta === "/campanas/priorizacion") return RANKING;
+      if (/^\/municipios\/\d+\/recursos$/.test(ruta)) return RECURSOS;
+      if (ruta === "/zonas/1/historial") return { predicciones: [], brotes_confirmados: [], ventana_correlacion_dias: 7 };
+      if (ruta === "/zonas/1/prediccion") return prediccion("resumida");
+      throw new Error(`ruta no simulada: ${ruta}`);
+    });
+    render(<App />);
+    for (const nombre of ESPERADO[rol]) {
+      await userEvent.click(await screen.findByRole("tab", { name: nombre }));
+    }
+    for (const [ruta] of pedir.mock.calls) {
+      if (PERMITIDO[ruta]) expect(PERMITIDO[ruta], `${rol} pidió ${ruta}`).toContain(rol);
+      expect(ruta, `${rol} pidió ${ruta}`).not.toMatch(/^\/admin\//);
+    }
+  });
+
+  it("solo epidemiólogo y admin ven el botón para cargar un boletín", async () => {
+    for (const rol of ["autoridad", "sedes", "coordinador_municipal", "epidemiologo", "admin"]) {
+      simular({ rol });
+      const { unmount } = render(<App />);
+      await screen.findByRole("tab", { name: "Alertas" });
+      const hay = screen.queryByRole("button", { name: "Cargar un boletín" }) !== null;
+      expect(hay, rol).toBe(["epidemiologo", "admin"].includes(rol));
+      unmount();
+    }
+  });
+
+  it("el coordinador ve las recomendaciones de su municipio y sedes no", async () => {
+    simular({ rol: "coordinador_municipal", ranking: [RANKING[0]] });
+    const { unmount } = render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
+    expect(await screen.findByText(/Reforzar vigilancia epidemiológica/)).toBeInTheDocument();
+    unmount();
+
+    simular({ rol: "sedes" });
+    pedir.mockClear();
+    render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
+    await screen.findByText("Dónde priorizar las campañas");
+    expect(pedir.mock.calls.some(([ruta]) => /\/recursos$/.test(ruta))).toBe(false);
+  });
+
+  it.each(["autoridad", "sedes", "coordinador_municipal"])("%s: en Alertas ve la justificación y no la sección de variables", async (rol) => {
+    window.localStorage.setItem("siptb.enfermedad", "dengue");
+    simular({
+      rol,
+      alertas: [{
+        id: 1, prediccion_id: 5, municipio_id: 1, municipio: "GUAYARAMERIN", departamento_id: 1, enfermedad_id: 1,
+        enfermedad: "dengue", nivel_riesgo: "alto", probabilidad_pct: 82, umbral_aplicado: 70,
+        fecha_emision: "2026-10-26T12:00:00Z", justificacion: "Lluvia reciente y casos en alza.",
+        variables_explicativas: [],
+      }],
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Alertas" }));
+    expect(await screen.findByText("Lluvia reciente y casos en alza.")).toBeInTheDocument();
+    expect(screen.queryByText("Variables explicativas")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No hay variables disponibles/)).not.toBeInTheDocument();
   });
 });
 

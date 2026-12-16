@@ -20,7 +20,7 @@ function alerta(id = 1, cambios = {}) {
     ...cambios,
   };
 }
-const montar = (props = {}) => render(<Alertas zonas={zonas} enfermedad="dengue" {...props} />);
+const montar = (props = {}) => render(<Alertas rol="epidemiologo" zonas={zonas} enfermedad="dengue" {...props} />);
 beforeEach(() => { vi.resetAllMocks(); pedir.mockResolvedValue([alerta()]); });
 
 describe("TASK-030", () => {
@@ -182,5 +182,46 @@ describe("TASK-030", () => {
     await screen.findAllByRole("article");
     await userEvent.click(screen.getByRole("button", { name: "Siguiente" }));
     await waitFor(() => expect(pedir.mock.lastCall[1].params).toMatchObject({ solo_vigentes: true, desplazamiento: 50 }));
+  });
+});
+
+describe("ADRIANA-2: variables por rol", () => {
+  const SIN_DETALLE = ["autoridad", "sedes", "coordinador_municipal"];
+
+  it.each(SIN_DETALLE)("%s: ve la justificación y nada de variables, ni título ni lista ni nota SHAP", async (rol) => {
+    pedir.mockResolvedValue([alerta(1, { variables_explicativas: [] })]);
+    montar({ rol });
+    expect(await screen.findByText("Justificación de prueba 1")).toBeInTheDocument();
+    expect(screen.queryByText("Variables explicativas")).not.toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /Variables explicativas/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/No hay variables disponibles/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SHAP/)).not.toBeInTheDocument();
+    expect(screen.getByRole("article").querySelector(".factores")).toBeNull();
+  });
+
+  it.each(SIN_DETALLE)("%s: aunque el servidor enviara variables, no se muestran", async (rol) => {
+    montar({ rol });
+    await screen.findByText("Justificación de prueba 1");
+    expect(screen.queryByText("Temperatura media, hace 2 semanas")).not.toBeInTheDocument();
+  });
+
+  it.each(["epidemiologo", "admin"])("%s: ve las variables y la nota SHAP", async (rol) => {
+    montar({ rol });
+    expect(await screen.findByRole("list", { name: /Variables explicativas/ })).toBeInTheDocument();
+    expect(screen.getByText("Temperatura media, hace 2 semanas")).toBeInTheDocument();
+    expect(screen.getByText(/SHAP están en log-odds/)).toBeInTheDocument();
+  });
+
+  it.each(["epidemiologo", "admin"])("%s: con lista vacía dice que no hay variables disponibles", async (rol) => {
+    pedir.mockResolvedValue([alerta(1, { variables_explicativas: [] })]);
+    montar({ rol });
+    expect(await screen.findByText("No hay variables disponibles para esta alerta")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: /Variables explicativas/ })).not.toBeInTheDocument();
+  });
+
+  it("sin rol conocido no muestra variables", async () => {
+    montar({ rol: undefined });
+    await screen.findByText("Justificación de prueba 1");
+    expect(screen.queryByText("Variables explicativas")).not.toBeInTheDocument();
   });
 });
