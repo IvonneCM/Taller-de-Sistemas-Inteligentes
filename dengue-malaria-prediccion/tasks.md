@@ -193,6 +193,22 @@ almacenables, cumpliendo el horizonte de 3-4 semanas.*
       filas en `predicciones` con fecha correcta.
       *Verificado 2026-10-26.* Responsable del reparto: Ignacio, que diseñó el workflow (`docs/guia_despliegue_render_neon.md` §6, GitHub Actions en lugar de Railway). El código del job (`app/ml/job_semanal.py`) y el archivo `.github/workflows/prediccion_semanal.yml` se escribieron al integrar la rama, a partir de ese diseño. Ejecución manual sobre una base limpia: la primera corrida insertó 4 predicciones con `fecha_generacion` 2026-11-02 y `fecha_estimada_riesgo` 2026-11-23 (+21 días); repetirla la misma semana no duplica («Sin cambios»); el lunes siguiente añade otro lote; sin tablas termina con código 1. 22 pruebas en `tests/ml/test_job_semanal.py` y `test_seed_demo`. **Pendiente humano:** registrar los secretos `DATABASE_URL` y `SECRET_KEY` en GitHub (Settings → Secrets → Actions) para que la ejecución programada funcione.
 
+- [ ] **TASK-049** _(Resp.: Ivonne)_ [NFR-001, NFR-002] AutoML con Optuna sobre el
+      baseline XGBoost de dengue (hiperparámetros y umbral por horizonte), con
+      validación walk-forward y orígenes de búsqueda separados de los de
+      reserva. v2 reemplaza a v1 solo si la supera con margen en la reserva y
+      supera a la regla de casos recientes.
+      *Verificación:* `pytest tests/ml/test_automl.py` y documento con la
+      decisión en `docs/task_049_automl.md`.
+      *Estado 2026-11-26 (sin marcar: falta confirmar divergencia con
+      `design.md`):* `app/ml/automl.py` y 18 pruebas en verde; v2 guardada en
+      `app/ml/artifacts/`. **Resultado: v2 NO se promueve.** En t+3 (reserva de
+      56 predicciones, 13 positivos) no mejora a v1 (PR-AUC 0,33 contra 0,43) ni
+      supera a la regla simple; en t+4 la reserva tiene 1 positivo, no es
+      concluyente. `MODEL_VERSION` sigue en `v1`. Compatible con SHAP (aditividad
+      verificada). Divergencia de `design.md` §1: ninguna, el entrenamiento sigue
+      offline; solo se añade `optuna` a `requirements-ml.txt`.
+
 ---
 
 ## Fase 4 — Capa de API
