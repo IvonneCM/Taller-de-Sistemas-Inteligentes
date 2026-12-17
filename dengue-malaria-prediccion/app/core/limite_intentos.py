@@ -5,8 +5,9 @@ direccion IP. Superado el maximo, el login responde 429 con `Retry-After` sin
 siquiera comparar la contrasena. Un login correcto borra el contador del correo.
 
 Limites conocidos (documentados en docs/revision_seguridad.md):
-- El estado vive en la memoria del proceso: vale para una instancia (Render
-  gratuito). Con varias instancias o reinicios, cada una cuenta aparte.
+- El estado vive en la memoria del proceso: vale para una réplica. La API puede
+  tener hasta 2 réplicas en Azure Container Apps y se reinicia al escalar a cero:
+  con varias réplicas o reinicios, cada una cuenta aparte.
 - Bloquear por correo permite que alguien impida a un usuario entrar durante la
   ventana enviando contrasenas falsas. Se acepta porque la ventana es corta y el
   caso contrario (probar claves sin freno) es peor para un sistema de salud.

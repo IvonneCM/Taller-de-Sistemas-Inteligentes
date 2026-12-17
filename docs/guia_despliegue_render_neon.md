@@ -1,5 +1,9 @@
 # Guía de despliegue: Render + Neon + GitHub Actions (TASK-004)
 
+> **Reemplazada por Azure ([ADR-008](./adr/ADR-008-despliegue-azure.md)) el 2026-12-16.**
+> Esta guía se conserva como historial de lo que se hizo y se encontró con Render y Neon.
+> El despliegue vigente está en [`azure/contrato_infraestructura.md`](./azure/contrato_infraestructura.md).
+
 **Arquitectura:** la API (imagen `api` del `Dockerfile`) corre en un servicio web
 gratuito de Render; la base PostgreSQL + PostGIS vive en Neon; el job semanal de
 predicción (TASK-016) se ejecuta con un workflow programado de GitHub Actions.

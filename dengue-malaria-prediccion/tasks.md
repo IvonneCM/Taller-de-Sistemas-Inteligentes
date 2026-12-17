@@ -26,7 +26,7 @@ checkbox, para que sea verificable de forma automática.
 ## Fase 1 — Infraestructura base
 
 *Meta de la fase: tener el proyecto ejecutable localmente y en la nube
-(Render + Neon), con base de datos PostGIS lista.*
+(Render + Neon al inicio; desde el 2026-12-16, Azure, ADR-008), con base de datos PostGIS lista.*
 
 - [x] **TASK-001** _(Resp.: Ignacio)_ [NFR-005, NFR-008] Inicializar repositorio con estructura
       de carpetas definida en `design.md` §9, configurar entorno virtual y
@@ -76,6 +76,10 @@ checkbox, para que sea verificable de forma automática.
       (la primera petición tarda cerca de 1 min); Neon gratuito es de ~0,5 GB y
       suspende el cómputo sin uso; la contraseña de Neon se compartió por chat y
       debe rotarse.
+      *Actualización 2026-12-16:* el despliegue pasó a Azure (ADR-008,
+      `docs/azure/`): API en Container Apps, base en PostgreSQL Flexible Server e
+      interfaz en Static Web Apps. `GET /health` y `/health/ready` responden 200 por
+      HTTPS. Lo anterior (Render + Neon) queda como historial.
 
 ---
 

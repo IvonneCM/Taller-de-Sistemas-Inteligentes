@@ -12,6 +12,12 @@
 - [`c4-contenedores.svg`](./c4-contenedores.svg): Nivel 2 (Contenedores). Abre
   el sistema en sus cinco piezas técnicas: Dashboard Web, API REST, Módulo
   ETL/Ingesta, Motor de Predicción y la base PostgreSQL+PostGIS.
+- [`c4-despliegue-azure.svg`](./c4-despliegue-azure.svg) (y su
+  [`.png`](./c4-despliegue-azure.png)): despliegue real en Azure, dentro del grupo
+  `rg-gatobyte-prod`: Static Web Apps, Container Apps, PostgreSQL con PostGIS, Key
+  Vault, Container Registry, Log Analytics, Azure Monitor y GitHub Actions. Decisión
+  en [ADR-008](../adr/ADR-008-despliegue-azure.md); nombres en
+  [`../azure/contrato_infraestructura.md`](../azure/contrato_infraestructura.md).
 
 ## Coherencia con `design.md`
 
@@ -45,5 +51,5 @@ ya decidida en [`../../dengue-malaria-prediccion/design.md`](../../dengue-malari
 
 Los diagramas C4 se detienen en el Nivel 2 (Contenedores). El Nivel 3
 (Componentes) y los ADR de las decisiones de stack (PostgreSQL+PostGIS,
-FastAPI, Railway) son responsabilidad de Ivonne (`docs/adr/`), no de este
+FastAPI, despliegue en Azure: ADR-008) son responsabilidad de Ivonne (`docs/adr/`), no de este
 entregable.

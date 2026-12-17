@@ -28,10 +28,12 @@ dengue y 21 con malaria
 - **Boletines nuevos:** el sitio del Ministerio bloquea la descarga automática;
   una persona sube el PDF en la pestaña Datos y el sistema lo verifica contra
   los totales impresos antes de guardar (`POST /admin/boletines`).
-- **Despliegue:** API en Render y base en Neon
-  ([ADR-006](../docs/adr/ADR-006-despliegue-render-neon.md)); predicción
-  semanal en GitHub Actions. La interfaz todavía no está publicada y la base
-  de Neon no tiene los datos de demo (riesgo M-10).
+- **Despliegue:** en Azure ([ADR-008](../docs/adr/ADR-008-despliegue-azure.md)):
+  API en Container Apps, base PostgreSQL con PostGIS e interfaz en Static Web
+  Apps, dentro del grupo `rg-gatobyte-prod` ([diagrama](../docs/c4/c4-despliegue-azure.svg));
+  la predicción semanal corre en GitHub Actions contra esa base. La API y la
+  interfaz responden por HTTPS (verificado el 2026-12-16). Queda el ensayo
+  completo de la demostración en Azure (riesgo M-10).
 
 Para recorrerlo y defenderlo paso a paso, ver
 [`../docs/guion_demo_y_plan_b.md`](../docs/guion_demo_y_plan_b.md); la arquitectura
@@ -83,7 +85,7 @@ Lectura recomendada:
 - **Base de datos:** PostgreSQL 16 con PostGIS.
 - **ML:** scikit-learn, XGBoost y SHAP.
 - **Frontend:** React 19 + Vite + Leaflet (`frontend/`).
-- **Despliegue:** Render (API) + Neon (PostgreSQL/PostGIS) y GitHub Actions para la predicción semanal (TASK-004, ADR-006). `Dockerfile` y `docker-compose.yml` funcionan en local.
+- **Despliegue:** Azure (Container Apps, PostgreSQL Flexible Server con PostGIS y Static Web Apps) y GitHub Actions para el despliegue y la predicción semanal (TASK-004, ADR-008). `Dockerfile` y `docker-compose.yml` funcionan en local.
 
 ## Reproducir el avance actual
 
@@ -261,11 +263,12 @@ La primera vez, `cp frontend/.env.example frontend/.env.render` y se completa la
 de la API desplegada (el archivo está en `.gitignore`; sin él, `dev:render` falla
 con un mensaje claro). Para otra URL puntual: `API_TARGET=https://otra-api.example npm run dev`. El
 cambio de destino ocurre en el servidor de desarrollo de Vite (proxy), así que no
-hace falta CORS. Con `dev:render` la primera petición tarda cerca de un minuto si
-la API gratuita estaba dormida, y la interfaz corta a los 15 s: conviene
-despertarla antes con `curl https://taller-de-sistemas-inteligentes.onrender.com/health`.
+hace falta CORS. Con `dev:render` la primera petición puede tardar de 10 a 30 segundos si
+la API estaba apagada (escala a cero), y la interfaz corta a los 15 s: conviene
+despertarla antes con `curl https://ca-gatobyte-api.gentleglacier-0cd54cf6.westus.azurecontainerapps.io/health`.
 Para una compilación de producción servida desde otro origen se usa
-`VITE_API_URL` (se fija al compilar) y la API necesitaría CORS, que aún no existe.
+`VITE_API_URL` (se fija al compilar) y la API acepta ese origen con la variable
+`CORS_ORIGINS` (`app/core/cors.py`).
 
 La interfaz abre en el **Resumen** (ambas enfermedades) y el selector cambia entre malaria y dengue en el mapa, las alertas y el historial. Sigue el sistema de
 diseño de `frontend/src/styles/tokens.css` (fuente del sistema, modo claro y

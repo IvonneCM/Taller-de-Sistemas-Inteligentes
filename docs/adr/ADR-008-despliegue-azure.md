@@ -1,11 +1,11 @@
 # ADR-008: Azure como plataforma de despliegue
 
-- **Estado:** Propuesto. Pasa a Aceptado cuando `GET /health` responda 200 desde la
-  API en Azure (IGNACIO-4) y el equipo lo apruebe.
+- **Estado:** Aceptado el 2026-12-16, tras verificar desde fuera que `GET /health` y
+  `GET /health/ready` de la API en Azure responden 200 por HTTPS y que la interfaz
+  está publicada con la dirección de esa API. Falta la confirmación del resto del equipo.
 - **Fecha:** 2026-12-16
 - **Decisores:** Ignacio (infraestructura). Pendiente de comunicar al equipo.
-- **Reemplaza a:** [ADR-006](./ADR-006-despliegue-render-neon.md) (Render + Neon), **cuando
-  Azure esté en operación**. Hasta entonces ADR-006 sigue siendo el despliegue vigente.
+- **Reemplaza a:** [ADR-006](./ADR-006-despliegue-render-neon.md) (Render + Neon).
 - **Relacionado:** `docs/azure/contrato_infraestructura.md`,
   `docs/azure/monitoreo_presupuesto.md`, `docs/azure/guia_accesos.md`,
   `docs/azure/plan_apagado.md`, `docs/reentrenamiento_y_version_modelo.md` §4, ADR-001.
@@ -86,17 +86,19 @@ algo cambia, se cambia allí primero.
   lo que sí se acota son las identidades de máquina.
 - **La interfaz puede quedar en otra región** que la API: Static Web Apps no se ofrece
   en West US. No cambia el diseño, pero hay que encontrar una región aceptada.
-- **Tareas ajenas a la infraestructura que dependen de esto:** `DATABASE_URL` del
-  repositorio apunta hoy a Neon y la imagen `ml` no incluye el CSV que lee el job semanal
-  (ver `reentrenamiento_y_version_modelo.md` §4).
-- **Dónde está cada cosa de ADR-006 hasta el cambio.** Render y Neon siguen
-  funcionando y son el despliegue vigente hasta que la demostración en Azure esté
-  ensayada dos veces (TODOS-1).
+- **Predicción semanal.** El workflow lee la base de Azure por el Key Vault, así que
+  los secretos `DATABASE_URL` y `SECRET_KEY` de Neon en GitHub ya no se usan. La imagen
+  `ml` no incluye el CSV que lee el job: por eso el job sigue en GitHub Actions (ver
+  `reentrenamiento_y_version_modelo.md` §4).
+- **Qué pasa con Render y Neon.** Ya no son el despliegue vigente. El servicio de
+  Render y la base de Neon pueden apagarse cuando el equipo ensaye la demostración en
+  Azure dos veces seguidas (TODOS-1); hasta entonces sirven de respaldo.
 
-## Qué hay que actualizar cuando Azure pase a ser el despliegue vigente
+## Documentos actualizados con este ADR (2026-12-16, IGNACIO-8)
 
-IGNACIO-8 se cierra con este cambio. Hasta entonces los documentos siguen describiendo
-Render + Neon, que es lo cierto hoy:
+Se pasaron a Azure las descripciones del despliegue vigente. Los registros de
+verificación fechados en Render (por ejemplo en `tasks.md` y en el anexo de
+`revision_seguridad.md`) se conservan como historial. Lista de lo revisado:
 
 - ADR-006: estado «Reemplazado por ADR-008»; índice de `docs/adr/README.md`.
 - `README.md` (líneas «Despliegue»), `design.md` §1, §6, §8 y §10, `tasks.md`.

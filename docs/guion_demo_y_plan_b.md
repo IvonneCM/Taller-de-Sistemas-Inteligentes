@@ -2,7 +2,7 @@
 
 Guía para la 2.ª Defensa (Demostración del MVP y Sprint Review 2). La regla de oro de la guía es **no sustituir la demostración por capturas estáticas**, y el Plan B **no maquilla**: si algo falla, se dice y se muestra el registro del fallo.
 
-> Estado al 2026-10-26: la demostración corre **en local** con todos los municipios del Boletín N.º 13. La API está desplegada en Render (TASK-004; `/health/ready` responde), pero la base de Neon todavía no tiene los datos de demostración y la interfaz no está desplegada: hay que decirlo con claridad.
+> Estado al 2026-12-16: la demostración corre en local y también en Azure (TASK-004, ADR-008): la API, la base y la interfaz responden por HTTPS y la base tiene los 42 municipios, los usuarios demo y las predicciones. Falta el ensayo completo en Azure, dos veces seguidas (TODOS-1); hasta entonces el plan B es la demostración local.
 
 ## 1. Antes del día (1 a 2 días antes)
 
@@ -113,7 +113,7 @@ Caso principal: **una autoridad de salud entra, ve el riesgo y un epidemiólogo 
 |---|---|
 | La interfaz o la API en una laptop | Pasar a la segunda laptop (misma versión, `v0.2-mvp`) |
 | Una laptop no arranca el sistema | Reiniciar con la sección 2 (2 min) o usar la otra |
-| La red o el despliegue | Se defiende en local en cualquiera de las dos; el despliegue en Render es un riesgo declarado (M-10) |
+| La red o el despliegue | Se defiende en local en cualquiera de las dos; el despliegue en Azure es un riesgo declarado (M-10) |
 
 Antes de la defensa, en **las dos** laptops: la versión `v0.2-mvp`, el sistema arrancado con la sección 2 y `scripts/smoke_test.py` en verde.
 

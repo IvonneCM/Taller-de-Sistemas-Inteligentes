@@ -152,36 +152,36 @@ Estos riesgos y sus mitigaciones se detallan en la [revisión de seguridad](./re
 
 ### A.7 Despliegue y operación
 
-**El despliegue en Azure es el destino previsto y sigue pendiente. Este
-documento no afirma que el sistema esté disponible en ninguna plataforma.**
+**El sistema está desplegado en Azure ([ADR-008](./adr/ADR-008-despliegue-azure.md)).
+Este documento no garantiza disponibilidad: el 2026-12-16 la API y la interfaz
+respondieron por HTTPS, pero con un crédito limitado y una API que escala a cero.**
 
 Lo que el repositorio documenta es lo siguiente:
 
 - El flujo `.github/workflows/frontend-swa.yml` prepara un despliegue **manual**
   (`workflow_dispatch`) de la interfaz en Azure Static Web Apps. Requiere la
   variable `VITE_API_URL` y el secreto `AZURE_STATIC_WEB_APPS_API_TOKEN`.
-  **[PENDIENTE: no hay evidencia en el repositorio de que ese flujo se haya
-  ejecutado ni de que exista el recurso en Azure.]**
-- **[PENDIENTE: ningún documento describe el destino en Azure de la API y de la
-  base de datos; no hay ADR que lo decida.]** El único ADR vigente de despliegue
-  es [ADR-006](./adr/ADR-006-despliegue-render-neon.md), que establece Render y
-  Neon y registra una verificación de HTTPS y conexión a la base del 26 de
-  octubre de 2026. Es un antecedente fechado: no se re-verificó en esta
-  actualización y no prueba disponibilidad actual.
+  La interfaz está publicada en `https://salmon-wave-0510b060f.5.azurestaticapps.net` y apunta
+  a la API de Azure (verificado el 2026-12-16).
+- El destino en Azure de la API y de la base de datos está decidido en
+  [ADR-008](./adr/ADR-008-despliegue-azure.md) y descrito en
+  [`azure/contrato_infraestructura.md`](./azure/contrato_infraestructura.md).
+  [ADR-006](./adr/ADR-006-despliegue-render-neon.md) (Render y Neon) queda como
+  antecedente fechado del 26 de octubre de 2026.
 - El [registro de riesgos](./risk_register.md) (M-10) declara el despliegue como
-  parcial: la rama desplegada podía ir detrás de la versión de la demostración,
-  la base remota no tenía los datos de demostración y la interfaz no estaba
-  publicada.
+  parcial: falta el ensayo completo de la demostración en Azure y la API escala a
+  cero (la primera petición tarda de 10 a 30 segundos).
 
-Limitaciones del plan gratuito de Render y Neon, según ADR-006 (si se conservara
-esa ruta): suspensión por inactividad, primera petición cercana a un minuto,
-recursos limitados y ausencia de copias de seguridad garantizadas. El proceso
-semanal requiere programación externa y coordinación de secretos entre
-servicios. **No se garantiza el objetivo de disponibilidad (NFR-003).**
+Limitaciones del despliegue en Azure: la API escala a cero y la primera petición
+tarda de 10 a 30 segundos; el proceso semanal requiere programación externa
+(GitHub Actions); la suscripción tiene un crédito máximo de USD 100 y un
+presupuesto solo avisa, no detiene el gasto; las copias de seguridad son las
+automáticas de PostgreSQL (retención de 7 días) y el respaldo con datos de
+demostración de TANIA-5. **No se garantiza el objetivo de disponibilidad (NFR-003).**
 
-- *Para reducirlo:* registrar la decisión de plataforma en un ADR, ejecutar el
-  despliegue y repetir la prueba de humo y la revisión de seguridad en el
-  entorno final.
+- *Para reducirlo:* ensayar la demostración en Azure dos veces seguidas, subir el
+  mínimo de réplicas a 1 el día de la defensa y repetir la prueba de humo y la
+  revisión de seguridad en Azure.
 
 **El modelo no se reentrena solo y un boletín cargado no cambia las predicciones.**
 El proceso semanal (`.github/workflows/prediccion_semanal.yml`, que ejecuta
