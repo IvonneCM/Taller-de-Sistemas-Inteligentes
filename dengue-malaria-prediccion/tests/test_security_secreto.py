@@ -23,6 +23,21 @@ def test_en_produccion_no_firma_con_una_clave_debil(monkeypatch, clave):
         crear_access_token(1, "admin")
 
 
+@pytest.mark.parametrize("entorno", ["Production", "PRODUCTION", " production "])
+def test_produccion_con_cualquier_mayuscula_rechaza_una_clave_corta(monkeypatch, entorno):
+    monkeypatch.setenv("ENVIRONMENT", entorno)
+    monkeypatch.setenv("SECRET_KEY", "corta")
+    with pytest.raises(Exception, match="SECRET_KEY"):
+        crear_access_token(1, "admin")
+
+
+@pytest.mark.parametrize("entorno", ["Production", "PRODUCTION"])
+def test_produccion_con_cualquier_mayuscula_acepta_una_clave_valida(monkeypatch, entorno):
+    monkeypatch.setenv("ENVIRONMENT", entorno)
+    monkeypatch.setenv("SECRET_KEY", "a" * 48)
+    assert crear_access_token(1, "admin")
+
+
 def test_en_produccion_firma_con_una_clave_robusta(monkeypatch):
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("SECRET_KEY", "a" * 48)

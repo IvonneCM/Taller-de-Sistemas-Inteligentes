@@ -51,7 +51,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _rechazar_secreto_debil_en_produccion(self) -> "Settings":
-        if self.ENVIRONMENT == "production" and (
+        if self.ENVIRONMENT.strip().lower() == "production" and (
             self.SECRET_KEY == _SECRET_KEY_EJEMPLO or len(self.SECRET_KEY) < 32
         ):
             raise ValueError(
