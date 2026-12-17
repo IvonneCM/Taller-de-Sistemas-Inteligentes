@@ -123,7 +123,7 @@ Cubre las secciones 2 a 6 salvo los controles PENDIENTE DE AZURE. Al firmar se d
 | Tania Pérez | | | |
 | Ivonne Colque | | | |
 | Adriana Rocha Vedia | Sí | 2026-12-16 | Adriana Rocha Vedia |
-| Dilan Mamani Pamuri | | | |
+| Dilan Mamani Pamuri | Sí | 2026-12-17 | Dilan Mamani Pamuri |
 
 ### Firma B: despliegue en Azure
 
