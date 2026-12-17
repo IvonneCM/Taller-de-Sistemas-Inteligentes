@@ -50,9 +50,9 @@ Lectura del flujo observable en la demostración: **persona → interfaz → API
 
 | Pieza | Qué hace | Código | Se ejecuta con |
 |---|---|---|---|
-| Interfaz | Login, resumen, mapa, detalle por rol, alertas, historial, carga de boletines | `dengue-malaria-prediccion/frontend/` | `npm run dev` · imagen `web` (nginx) |
-| API | Autenticación, RBAC, consultas y carga de boletines en PDF | `dengue-malaria-prediccion/app/` | `uvicorn app.main:app` · imagen `api` · Render |
-| Base de datos | Datos, predicciones y usuarios | `alembic/` (migraciones) | PostGIS local, `docker compose up db` o Neon |
+| Interfaz | Login, resumen, mapa, detalle por rol, alertas, historial, carga de boletines | `dengue-malaria-prediccion/frontend/` | `npm run dev` · imagen `web` (nginx) · Azure Static Web Apps |
+| API | Autenticación, RBAC, consultas y carga de boletines en PDF | `dengue-malaria-prediccion/app/` | `uvicorn app.main:app` · imagen `api` · Azure Container Apps |
+| Base de datos | Datos, predicciones y usuarios | `alembic/` (migraciones) | PostGIS local, `docker compose up db` o PostgreSQL Flexible Server en Azure |
 | Ingesta y limpieza | CSV procesados → tablas; PDF de boletín → tablas | `app/etl/`, `scripts/` | `python -m app.etl.seed_demo --todos-los-municipios --fecha 2026-03-30` · pestaña Datos |
 | Modelo | Features, predicción y explicación | `app/ml/` | `python -m app.ml.job_semanal` · imagen `ml` · GitHub Actions (`.github/workflows/prediccion_semanal.yml`) |
 | Datos versionados | Pipeline reproducible | `dvc.yaml`, `scripts/pipeline_completo.py` | `python scripts/pipeline_completo.py` |
@@ -81,7 +81,7 @@ Lectura del flujo observable en la demostración: **persona → interfaz → API
 | Dashboard con selector de agregación zona, municipio y departamento | Municipio y departamento (la «zona» es el municipio); por departamento se muestra el peor caso, no una predicción nueva |
 | Ingesta por `POST /datos/clima` y `/datos/casos` | Casos: por comando (`app/etl`) o subiendo el PDF del boletín (`POST /admin/boletines`, verificado contra los totales impresos). Clima: solo por el pipeline de datos |
 | `GET /campanas/priorizacion` y `/municipios/{id}/recursos` | Implementados (TASK-024 y 025); las reglas de riesgo y las recomendaciones son provisionales |
-| Tarea programada semanal en Railway | GitHub Actions cada lunes (TASK-016), porque el servicio gratuito de Render se duerme |
-| Despliegue en Railway | Render + Neon (TASK-004, ADR-006); la interfaz todavía no está publicada |
+| Tarea programada semanal en Railway | GitHub Actions cada lunes (TASK-016), porque la API escala a cero y no puede tener un cron |
+| Despliegue en Railway | Azure (TASK-004, ADR-008): API en Container Apps, base en PostgreSQL Flexible Server e interfaz en Static Web Apps; antes Render + Neon (ADR-006). Diagrama en `docs/c4/c4-despliegue-azure.svg` |
 | Zona piloto de 4 municipios | La demo carga los 42 municipios con casos del boletín (28 con dengue, 21 con malaria; ADR-007) |
 | El modelo lee de la base | El modelo lee el panel semanal del pipeline (casos + clima); subir un boletín actualiza los casos, no las predicciones |

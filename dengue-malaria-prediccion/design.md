@@ -22,7 +22,7 @@
 | Orquestación de tareas | APScheduler o Celery + Redis (según carga) | Ejecutar el pipeline de predicción semanalmente |
 | Frontend / Dashboard | React + librería de mapas (ej. Leaflet o Mapbox GL) | Mapas de calor interactivos y vistas por rol |
 | Autenticación | JWT (OAuth2 password flow de FastAPI) | Estándar, simple de integrar con RBAC |
-| Despliegue | Render (API, plan gratuito) + Neon (PostgreSQL 16 + PostGIS) | Decisión 2026-10-26 (ADR-006), reemplaza a Railway (ADR-003): no es gratuito de forma sostenida. Desplegado y verificado en `https://taller-de-sistemas-inteligentes.onrender.com`. La API gratuita se duerme tras 15 min sin tráfico; ver §10 |
+| Despliegue | Azure: Container Apps (API), PostgreSQL Flexible Server con PostGIS y Static Web Apps (interfaz); GitHub Actions para el despliegue y la predicción semanal | Decisión 2026-12-16 (ADR-008), reemplaza a Render + Neon (ADR-006). Todo en el grupo `rg-gatobyte-prod` de una suscripción Azure for Students (crédito máximo de USD 100), región West US. La API escala a cero y la primera petición tarda de 10 a 30 s; ver §10. Nombres en `docs/azure/contrato_infraestructura.md`, diagrama en `docs/c4/c4-despliegue-azure.svg` |
 | Contenedores | Docker: tres imágenes — `api` (323 MB), `ml` (2,3 GB, ETL y predicción semanal) y `web` (74 MB, nginx); Python 3.12 fijado | La API solo lee resultados, así que no carga pandas/xgboost/shap; el job de predicción corre fuera de FastAPI con la imagen `ml`. La BD local usa `postgis/postgis:16-3.4` |
 | Entrenamiento de modelo (offline) | Google Colab o servidor de la universidad | Evita cargar cómputo pesado en el entorno de producción liviano |
 
@@ -283,8 +283,8 @@ pendiente de verificación en un despliegue real.
   + refresh token.
 - RBAC aplicado en la capa de servicio de FastAPI (dependencias de rol).
 - Contraseñas con `bcrypt`.
-- HTTPS obligatorio en despliegue (Render lo provee por defecto en su
-  dominio y redirige HTTP a HTTPS).
+- HTTPS obligatorio en despliegue (Azure Container Apps y Static Web Apps lo
+  proveen en sus dominios y redirigen HTTP a HTTPS; la API además envía HSTS).
 - Variables sensibles (credenciales de BD, claves de API climáticas) en
   variables de entorno, nunca en el repositorio.
 - No se almacenan datos personales de pacientes (REQ-020): todo dato
@@ -311,7 +311,7 @@ pendiente de verificación en un despliegue real.
   lógica de predicción de una enfermedad específica; se requeriría entrenar
   un modelo adicional referenciado en `modelos.enfermedad_id`.
 - Separación de entrenamiento (offline, Colab/servidor universidad) y
-  servicio de inferencia (API en Render) permite escalar cómputo de
+  servicio de inferencia (API en Azure Container Apps) permite escalar cómputo de
   entrenamiento sin afectar el servicio en producción.
 
 ## 9. Estructura de archivos (backend)
@@ -389,11 +389,12 @@ dengue-malaria-prediccion/
   cubre 28 municipios con clima de reanálisis NASA POWER porque 4 son muy
   pocos para entrenar; ampliar el catálogo de la BD requiere polígonos
   municipales oficiales (hoy son cuadrados referenciales de ~5 km).
-- ~~Proveedor de despliegue.~~ **Resuelto (2026-10-26, ADR-006):** API en
-  Render (plan gratuito) y base en Neon. Consecuencia abierta: como la API
-  gratuita se duerme sin tráfico, el job semanal (TASK-016) no puede vivir
-  dentro de ella y debe dispararse desde un cron externo (GitHub Actions,
-  ver `docs/guia_despliegue_render_neon.md` §6).
+- ~~Proveedor de despliegue.~~ **Resuelto (2026-12-16, ADR-008):** Azure
+  (Container Apps, PostgreSQL Flexible Server y Static Web Apps). Antes se usó
+  Render + Neon (ADR-006, 2026-10-26). Consecuencia abierta: la API escala a
+  cero, así que el job semanal (TASK-016) no puede vivir dentro de ella y se
+  dispara desde un cron externo (GitHub Actions,
+  `.github/workflows/prediccion_semanal.yml`).
 - ¿Se requiere notificación por correo electrónico para las alertas en esta
   primera versión, o basta con la vista en el dashboard?
 - ¿El modelo se re-entrenará periódicamente (ej. mensual) o solo una vez

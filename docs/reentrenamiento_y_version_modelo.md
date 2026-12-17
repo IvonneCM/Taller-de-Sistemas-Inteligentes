@@ -95,19 +95,20 @@ fila en `modelos` siguen ahí. Las predicciones ya emitidas no se borran ni se e
 
 En orden. La IVONNE-6 se cierra cuando esta lista esté completa.
 
-- [ ] **Decidir desde dónde corre el job.** Lo más simple es dejarlo en GitHub
+- [x] **Decidir desde dónde corre el job** (decidido el 2026-12-16, IGNACIO-6: GitHub Actions). Lo más simple es dejarlo en GitHub
       Actions, que ya tiene el repositorio y por tanto el CSV. Si se quiere correr
       dentro de Azure con la imagen `ml`, antes hay que meterle
       `data/processed/panel_semanal_dengue_clima.csv`: **hoy el `Dockerfile` no lo
       copia y el job fallaría.**
 - [ ] Comprobar que la base de Azure acepta conexiones desde donde corra el job
-      (firewall de PostgreSQL).
+      (firewall de PostgreSQL). El workflow abre una regla temporal con la IP del runner y
+      la borra al terminar; falta comprobarlo en una corrida real desde `main`.
 - [x] Aplicar migraciones (`alembic upgrade head`) y cargar el catálogo
       (`python -m app.etl.seed_catalogo`) contra la base de Azure.
-- [ ] **Cambiar el secreto `DATABASE_URL` del repositorio** (Settings → Secrets and
-      variables → Actions) por la cadena de Azure. Si no se cambia, el job sigue
-      escribiendo en Neon, termina en verde y la app de Azure nunca recibe
-      predicciones nuevas.
+- [x] ~~Cambiar el secreto `DATABASE_URL` del repositorio por la cadena de Azure.~~
+      **Ya no hace falta** (IGNACIO-6): el workflow inicia sesión en Azure y lee
+      `database-url` y `secret-key` del Key Vault. Los secretos `DATABASE_URL` y
+      `SECRET_KEY` de Neon que quedan en GitHub no se usan y pueden borrarse.
 - [ ] Lanzar el workflow «Prediccion semanal» a mano (Actions → Run workflow) y
       revisar que termina bien.
 - [x] Comprobar en la base de Azure qué versión quedó registrada:

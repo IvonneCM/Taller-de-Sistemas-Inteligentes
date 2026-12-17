@@ -942,3 +942,47 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 - **Pendiente:** opcionalmente citarla en `resultados_experimentales.md`.
   `tests/ml/test_job_semanal.py` necesita PostgreSQL en el puerto 5433 (16
   errores si está apagado; no relacionado).
+
+---
+
+## Sesión 2026-12-16 — Diseño de la Fase 1 en Azure (Ignacio)
+
+- **Hecho (solo diseño, ningún recurso creado):** `docs/azure/guia_accesos.md`,
+  `docs/azure/contrato_infraestructura.md`, `docs/azure/monitoreo_presupuesto.md` y la
+  sección de Azure en `.env.example`. IGNACIO-1, 2 y 7 siguen abiertas hasta ejecutarse.
+- **Decisiones:** Azure for Students de otro integrante, que solo crea
+  `rg-gatobyte-prod`, registra proveedores y da rol Owner sobre el grupo a los demás;
+  presupuesto del grupo de USD 10 al mes; prueba de disponibilidad solo la semana de la
+  defensa.
+- **Pendiente:** región permitida por la política; comprobar si la suscripción admite
+  presupuestos; llevar `CORS_ORIGINS` (`origin/ivonne2`) a `main`; ADR-008.
+
+---
+
+## Sesión 2026-12-16 — Despliegue en Azure (IGNACIO-1 a 9, Ignacio)
+
+- **Hecho:** en `rg-gatobyte-prod` (West US; East US 2 y West US 2 la suscripción las rechazó) existen
+  PostgreSQL 16 con PostGIS, Container Registry Basic, Key Vault, Container Apps con la API,
+  Log Analytics, grupo de acción y presupuesto, y las identidades `id-gatobyte-api` e
+  `id-gatobyte-github`. La interfaz (Static Web Apps) la creó Adriana. Verificado desde fuera:
+  `/health` y `/health/ready` de la API en 200, HTTPS con redirección 301 y HSTS en API y web,
+  `/docs` apagado, CORS solo para el dominio de la web. Ivonne cargó 42 municipios, los 5
+  usuarios demo y 28 predicciones.
+- **Escrito:** ADR-008 (reemplaza a ADR-006), `docs/azure/plan_apagado.md`, diagrama
+  `docs/c4/c4-despliegue-azure.svg`, `deploy-api.yml` (prueba la imagen antes de subirla, sube con el
+  hash del commit y vuelve a la anterior si falla) y `prediccion_semanal.yml` contra Azure (lee los
+  secretos del Key Vault y abre una regla temporal de firewall). Documentos y comentarios que
+  nombraban Render, Neon o Railway como despliegue vigente pasaron a Azure; el historial fechado se
+  conserva.
+- **Decisiones:** registro Basic y no Standard (USD 5 frente a USD 20 al mes, sin contar con el cupo
+  gratuito); tope diario de Log Analytics de 0,20 GB; ADR-008 aceptado por Ignacio, sin confirmar
+  todavía por el resto del equipo.
+- **Pendiente:** (1) el botón *Test* del grupo de acción falla con «Free subscription not
+  supported»; el presupuesto sí quedó creado. (2) `maxReplicas` es 2 y el límite de login vive en
+  memoria (H-10, control 22): decidir si se baja a 1. (3) La API usa la cuenta de administración de la
+  base: crear un usuario con menos permisos (control 29). (4) Los workflows nuevos no se han ejecutado
+  desde `main`; la primera corrida de la predicción semanal conviene con `forzar`. (5) Monitoreo parte 2
+  (alertas 5xx y reinicios; prueba de disponibilidad solo la semana de la defensa). (6) ADR-007 sigue
+  «Propuesto» aunque la demo ya lo usa. (7) Apagar Render y borrar la base de Neon tras ensayar la demo
+  dos veces (TODOS-1) y borrar los secretos `DATABASE_URL` y `SECRET_KEY` de Neon en GitHub.
+

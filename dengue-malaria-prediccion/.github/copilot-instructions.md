@@ -20,7 +20,7 @@ epidemiológicos, climáticos y geoespaciales.
 - Base de datos: PostgreSQL 16 + PostGIS
 - ML: scikit-learn / XGBoost + SHAP (explicabilidad)
 - Frontend: React + Leaflet/Mapbox
-- Despliegue: Railway
+- Despliegue: Azure (Container Apps, PostgreSQL Flexible Server y Static Web Apps; ADR-008)
 
 ### Reglas no negociables
 

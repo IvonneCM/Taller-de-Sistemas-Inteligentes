@@ -8,7 +8,7 @@ localmente.
 ---
 
 ```
-Estamos empezando la implementación de este proyecto. Antes de escribir
+Estamos empezando el despliegue de este proyecto. Antes de escribir
 cualquier código, lee en este orden:
 
 1. CONTEXT.md — para saber en qué tarea vamos.
@@ -26,23 +26,15 @@ PostgreSQL/PostGIS, ML con scikit-learn/XGBoost + SHAP para
 explicabilidad. Es un proyecto universitario, así que prioriza soluciones
 simples y correctas sobre soluciones sofisticadas.
 
-Quiero que empecemos por la Fase 1 de tasks.md (Infraestructura base),
-empezando por TASK-001:
+Quiero que empecemos por la Fase 1 de una nueva task, necesito que planees el despliegue de todo a azure
+Solo se cuenta con una cuenta gratuita en el plan free con 100 dolares maximo entonces debes ser muy escuato en cuanto a que servicios se utilizaran, tambien seguir las tareas que se tienen en la siguiente
+pagina, soy Ignacio y debo hacer las tareas https://claude.ai/artifact/37KVe2m4D8cCC7hR76E4mq#ignacio:
 
-- Verifica la estructura de carpetas ya creada en app/ (ya tiene los
-  __init__.py y un app/main.py mínimo con endpoint /health).
-- Completa requirements.txt si falta algo (ya existe una versión inicial
-  en la raíz del proyecto — revísala antes de agregar dependencias
-  nuevas).
-- Configura app/core/config.py para leer las variables de entorno listadas
-  en .env.example (DATABASE_URL, SECRET_KEY, ALGORITHM,
-  ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENVIRONMENT)
-  usando pydantic-settings. No hardcodees ningún secreto.
-- No avances a TASK-002 (PostGIS) ni a tareas de la Fase 2 todavía.
+- Dame un orden para hacer las tareas que se me fueron asignadas, empezar con el dise;o de todos los servicios para que todo sea coherente en esta. Tomar y buscar si hay algun despliegue en azure, ignorar
+los otros despliegues que no sean de azure
 
-Antes de escribir código, dime brevemente tu plan para TASK-001 y espera
-mi confirmación. Al terminar, ejecuta la verificación descrita en
-tasks.md para TASK-001 y muéstrame el resultado.
+Antes de escribir código, dime brevemente tu plan para y espera
+mi confirmación y muéstrame el resultado.
 
 Si encuentras algo ambiguo entre requirements.md y design.md, o si crees
 que falta información (por ejemplo sobre las preguntas abiertas de
