@@ -28,7 +28,8 @@ sesión sin cuenta de almacenamiento) y pega:
 ```bash
 for p in Microsoft.App Microsoft.ContainerRegistry Microsoft.DBforPostgreSQL \
   Microsoft.KeyVault Microsoft.Web Microsoft.ManagedIdentity \
-  Microsoft.OperationalInsights Microsoft.Insights Microsoft.AlertsManagement; do
+  Microsoft.OperationalInsights Microsoft.Insights Microsoft.AlertsManagement \
+  Microsoft.Storage Microsoft.Network; do
   az provider register --namespace "$p"
 done
 ```
@@ -70,11 +71,15 @@ mensaje de error. No compartas tu contraseña.
 
 | Integrante | Ve el grupo |
 |---|---|
-| Ignacio | [ ] |
-| Tania | [ ] |
-| Ivonne | [ ] |
-| Adriana | [ ] |
-| Dilan | [ ] |
+| Ignacio | [x] |
+| Tania | [x] |
+| Ivonne | [x] |
+| Adriana | [x] |
+| Dilan | [x] |
+
+Confirmado por Ignacio el 2026-12-16: los cinco acceden a `rg-gatobyte-prod`.
+La región elegida es West US (East US 2 y West US 2 fueron rechazadas al crear; ver el
+[contrato de infraestructura](contrato_infraestructura.md)).
 
 ## Al terminar el proyecto
 

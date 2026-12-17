@@ -38,6 +38,14 @@ pone Azure for Students entre las ofertas **no** admitidas, mientras que la del
 dice que los estudiantes pueden crear presupuestos. Hay que probarlo y anotar
 aquí el resultado.
 
+**Resultado (2026-12-16, Ignacio):** `ag-gatobyte` y `budget-gatobyte` se crearon
+sin error en `rg-gatobyte-prod`, y llegó el correo. El botón **Test** del grupo
+de acción falló con `{"code":"Conflict","message":"Free subscription not
+supported"}`: no se pudo usar para la evidencia. La causa no está verificada en
+la documentación de Microsoft; se supone una limitación de las suscripciones
+gratuitas. Como sustituto, usar un aviso real (por ejemplo, el del presupuesto o
+una regla de alerta sobre el registro de actividad).
+
 Aunque funcione, **un presupuesto solo avisa: no detiene nada**. Se evalúa una
 vez al día y los datos de costo pueden llegar con retraso.
 
@@ -58,8 +66,8 @@ borra lo que sobre antes de seguir.
 
 ### 2.1 Registros
 
-`log-gatobyte` con **tope diario de 0,15 GB**, para no pasar de los 5 GB
-gratuitos al mes. `ca-gatobyte-api` envía allí su salida; la API ya registra cada
+`log-gatobyte` con **tope diario de 0,20 GB** (se había diseñado 0,15), para no
+pasar de los 5 GB gratuitos al mes; solo se supera si llega al tope todos los días. `ca-gatobyte-api` envía allí su salida; la API ya registra cada
 petición con un identificador y sin datos sensibles. No hace falta cambiar
 código.
 

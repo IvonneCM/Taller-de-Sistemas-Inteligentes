@@ -74,6 +74,8 @@ Lectura recomendada:
 24. [`../docs/resultados_experimentales.md`](../docs/resultados_experimentales.md): resultados contra la línea base, con los intentos fallidos.
 25. [`../docs/guion_demo_y_plan_b.md`](../docs/guion_demo_y_plan_b.md): guion de la demostración y Plan B.
 26. [`../docs/revision_seguridad.md`](../docs/revision_seguridad.md): revisión de seguridad con evidencia, hallazgos y firma.
+27. [`../docs/azure/contrato_infraestructura.md`](../docs/azure/contrato_infraestructura.md): nombres, región, direcciones y variables del despliegue en Azure (ver [ADR-008](../docs/adr/ADR-008-despliegue-azure.md)).
+28. [`../docs/azure/plan_apagado.md`](../docs/azure/plan_apagado.md): qué se detiene o se borra después de la defensa, con los comandos.
 
 ## Tecnología
 

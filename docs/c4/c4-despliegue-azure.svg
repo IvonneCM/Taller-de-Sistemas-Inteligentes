@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1100" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="1400" height="1100" fill="#FFFFFF"/>
+<style>
+  .t { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+  .s { font-size: 10.5px; font-style: italic; fill: #E4EEF9; }
+  .d { font-size: 11px; fill: #F2F7FC; }
+  .al { font-size: 11px; fill: #2B3638; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+  .bl { font-size: 12.5px; font-weight: 700; fill: #5B6B6E; }
+  .dt { font-size: 20px; font-weight: 700; fill: #1B2B2E; }
+  .ds { font-size: 12px; fill: #5B6B6E; }
+  .lg { font-size: 10.5px; fill: #3A4649; }
+</style>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#5B6B6E"/>
+  </marker>
+</defs>
+<text x="40" y="42" class="dt">Diagrama C4 — Despliegue en Azure (ADR-008)</text>
+<text x="40" y="64" class="ds">Cómo corren hoy los contenedores del Nivel 2 en Azure for Students · región West US · todo dentro de rg-gatobyte-prod</text>
+<line x1="40" y1="78" x2="1360" y2="78" stroke="#E4EDEC" stroke-width="1.2"/>
+<rect x="480" y="95" width="440" height="100" rx="8" fill="#08427B" stroke="#052E56" stroke-width="1.5"/>
+<circle cx="700" cy="118" r="9" fill="#FFFFFF"/><path d="M 687 138 a 13 13 0 0 1 26 0 z" fill="#FFFFFF"/>
+<text x="700" y="162" text-anchor="middle" class="t">Autoridad / SEDES · Médico epidemiólogo</text>
+<text x="700" y="180" text-anchor="middle" class="t">Coordinador municipal</text>
+<rect x="30" y="225" width="1340" height="655" rx="10" fill="none" stroke="#8091A6" stroke-width="1.6" stroke-dasharray="7,5"/>
+<text x="84" y="868" class="bl">Microsoft Azure — suscripción Azure for Students · grupo de recursos rg-gatobyte-prod · West US [Boundary]</text>
+<rect x="100" y="285" width="240" height="120" rx="6" ry="6" fill="#438DD5" stroke="#2E6295" stroke-width="1.5"/>
+<text x="220.0" y="313" text-anchor="middle" class="t">Static Web Apps</text>
+<text x="220.0" y="329" text-anchor="middle" class="s">[Plan Free · React + Leaflet]</text>
+<text x="220.0" y="351" text-anchor="middle" class="d">Interfaz web con vistas por rol.</text>
+<text x="220.0" y="365" text-anchor="middle" class="d">Se compila con VITE_API_URL.</text>
+<rect x="470" y="285" width="360" height="135" rx="6" ry="6" fill="#438DD5" stroke="#2E6295" stroke-width="1.5"/>
+<text x="650.0" y="313" text-anchor="middle" class="t">Container Apps: ca-gatobyte-api</text>
+<text x="650.0" y="329" text-anchor="middle" class="s">[FastAPI · imagen api · entorno cae-gatobyte]</text>
+<text x="650.0" y="351" text-anchor="middle" class="d">0,5 vCPU · 1 GiB · de 0 a 2 réplicas</text>
+<text x="650.0" y="365" text-anchor="middle" class="d">Se apaga sin tráfico; migra la base al</text>
+<text x="650.0" y="379" text-anchor="middle" class="d">arrancar (RUN_MIGRATIONS=1).</text>
+<path d="M 980 300 a 135 10 0 0 0 270 0 l 0 105 a 135 10 0 0 1 -270 0 z" fill="#438DD5" stroke="#2E6295" stroke-width="1.5"/>
+<ellipse cx="1115" cy="300" rx="135" ry="10" fill="#438DD5" stroke="#2E6295" stroke-width="1.5"/>
+<text x="1115" y="326" text-anchor="middle" class="t">PostgreSQL 16 + PostGIS</text>
+<text x="1115" y="342" text-anchor="middle" class="s">[Flexible Server psql-gatobyte-gb26]</text>
+<text x="1115" y="364" text-anchor="middle" class="d">B1ms · 32 GB · base dengue_malaria</text>
+<text x="1115" y="378" text-anchor="middle" class="d">Acceso público con firewall y TLS.</text>
+<rect x="100" y="520" width="240" height="105" rx="6" ry="6" fill="#2A7F62" stroke="#1B5A44" stroke-width="1.5"/>
+<text x="220.0" y="548" text-anchor="middle" class="t">Log Analytics</text>
+<text x="220.0" y="564" text-anchor="middle" class="s">[log-gatobyte]</text>
+<text x="220.0" y="586" text-anchor="middle" class="d">Registros de la API.</text>
+<text x="220.0" y="600" text-anchor="middle" class="d">Tope diario de 0,20 GB.</text>
+<rect x="400" y="520" width="240" height="105" rx="6" ry="6" fill="#2A7F62" stroke="#1B5A44" stroke-width="1.5"/>
+<text x="520.0" y="548" text-anchor="middle" class="t">Key Vault</text>
+<text x="520.0" y="564" text-anchor="middle" class="s">[kv-gatobyte-gb26 · permisos por roles]</text>
+<text x="520.0" y="586" text-anchor="middle" class="d">database-url y secret-key.</text>
+<text x="520.0" y="600" text-anchor="middle" class="d">Nada secreto en el repositorio.</text>
+<rect x="680" y="520" width="240" height="105" rx="6" ry="6" fill="#2A7F62" stroke="#1B5A44" stroke-width="1.5"/>
+<text x="800.0" y="548" text-anchor="middle" class="t">Container Registry</text>
+<text x="800.0" y="564" text-anchor="middle" class="s">[acrgatobytegb26 · SKU Basic]</text>
+<text x="800.0" y="586" text-anchor="middle" class="d">Imágenes api:&lt;hash del commit&gt;.</text>
+<rect x="100" y="690" width="240" height="105" rx="6" ry="6" fill="#2A7F62" stroke="#1B5A44" stroke-width="1.5"/>
+<text x="220.0" y="718" text-anchor="middle" class="t">Azure Monitor</text>
+<text x="220.0" y="734" text-anchor="middle" class="s">[ag-gatobyte · budget-gatobyte]</text>
+<text x="220.0" y="756" text-anchor="middle" class="d">Avisos por correo.</text>
+<text x="220.0" y="770" text-anchor="middle" class="d">Presupuesto de USD 10 al mes.</text>
+<rect x="500" y="935" width="600" height="110" rx="6" ry="6" fill="#6F6F6F" stroke="#4F4F4F" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="800.0" y="963" text-anchor="middle" class="t">GitHub Actions</text>
+<text x="800.0" y="979" text-anchor="middle" class="s">[Sistema externo · repositorio del equipo]</text>
+<text x="800.0" y="1001" text-anchor="middle" class="d">deploy-api.yml · prediccion_semanal.yml · frontend-swa.yml</text>
+<text x="800.0" y="1015" text-anchor="middle" class="d">Inicia sesión en Azure sin contraseña (id-gatobyte-github).</text>
+<path d="M 600 195 L 250 285" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="410" y="232" text-anchor="middle" class="al">Usan [HTTPS]</text>
+<path d="M 340 345 L 470 345" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="405" y="312" text-anchor="middle" class="al">Llama a la API</text>
+<text x="405" y="325" text-anchor="middle" class="al">[JSON/HTTPS, CORS]</text>
+<path d="M 830 345 L 980 345" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="905" y="312" text-anchor="middle" class="al">Lee y escribe</text>
+<text x="905" y="325" text-anchor="middle" class="al">[SQL/TLS]</text>
+<path d="M 540 420 L 540 520" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="530" y="468" text-anchor="end" class="al">Lee secretos al arrancar</text>
+<text x="530" y="481" text-anchor="end" class="al">[identidad id-gatobyte-api]</text>
+<path d="M 780 520 L 780 420" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="770" y="468" text-anchor="end" class="al">Descarga la imagen</text>
+<text x="770" y="481" text-anchor="end" class="al">[AcrPull]</text>
+<path d="M 470 400 L 335 525" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="392" y="452" text-anchor="end" class="al">Envía registros</text>
+<path d="M 220 625 L 220 690" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="232" y="662" text-anchor="start" class="al">Alertas</text>
+<path d="M 800 935 L 800 625" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="812" y="780" text-anchor="start" class="al">Sube la imagen [OIDC]</text>
+<path d="M 1000 935 L 1000 445 L 860 445 L 860 400 L 830 400" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1012" y="700" text-anchor="start" class="al">Actualiza la API</text>
+<text x="1012" y="713" text-anchor="start" class="al">(revisión nueva)</text>
+<text x="1012" y="726" text-anchor="start" class="al">[OIDC]</text>
+<path d="M 1100 990 L 1335 990 L 1335 380 L 1250 380" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1325" y="610" text-anchor="end" class="al">Predicción semanal:</text>
+<text x="1325" y="623" text-anchor="end" class="al">lee secretos del vault</text>
+<text x="1325" y="636" text-anchor="end" class="al">y abre una regla</text>
+<text x="1325" y="649" text-anchor="end" class="al">temporal de firewall</text>
+<text x="1325" y="662" text-anchor="end" class="al">[SQL/TLS]</text>
+<path d="M 500 990 L 60 990 L 60 345 L 100 345" fill="none" stroke="#5B6B6E" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="120" y="978" text-anchor="start" class="al">Publica la web [token de despliegue]</text>
+<rect x="40" y="1070" width="18" height="14" rx="3" fill="#08427B"/><text x="64" y="1082" class="lg">Actor humano</text>
+<rect x="170" y="1070" width="18" height="14" rx="3" fill="#438DD5"/><text x="194" y="1082" class="lg">Contenedor del sistema</text>
+<rect x="350" y="1070" width="18" height="14" rx="3" fill="#2A7F62"/><text x="374" y="1082" class="lg">Servicio de apoyo de Azure</text>
+<rect x="540" y="1070" width="18" height="14" rx="3" fill="#6F6F6F" stroke="#4F4F4F" stroke-dasharray="3,2"/><text x="564" y="1082" class="lg">Sistema externo</text>
+<text x="760" y="1082" class="lg" font-style="italic">Verificado el 2026-12-16 desde fuera: /health y /health/ready de la API responden 200.</text>
+</svg>
