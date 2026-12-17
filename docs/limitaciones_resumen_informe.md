@@ -30,8 +30,15 @@ municipios piloto tienen estaciones meteorológicas observadas; el resto usa cli
 modelado. No hay indicadores de población o capacidad de reporte para corregir o
 cuantificar este sesgo.
 
+**Alto Beni.** Su predicción no es confiable: su clima se tomó de coordenadas
+equivocadas, en la ciudad de La Paz (M-19).
+
 **Retraso de reporte.** En los boletines de las semanas 7 a 9, la semana más
 reciente mostraba cerca del 39 % de sus casos finalmente notificados. El modelo puede subestimar el riesgo reciente.
+
+**El modelo no se reentrena solo.** El proceso semanal repite el modelo vigente
+sobre un CSV del repositorio; un boletín subido desde la app se guarda en la base
+pero no cambia las predicciones.
 
 ## Desempeño frente a una regla simple
 
@@ -91,17 +98,14 @@ Sierra, con 9 casos en total, y 64 % a San Borja, con 140 casos y epicentro del
 periodo. La confianza «alta» que acompaña esas cifras mide la completitud de los
 datos climáticos, no el acierto.
 
-**Geometría referencial.** Solo algunos municipios (los piloto y los que tienen un
-único punto de ubicación) se dibujan como un cuadrado de unos 5 km; los demás usan
-límites de OpenStreetMap. Ninguno es el límite oficial, por lo que no sirven para
-calcular áreas ni distancias.
+**Geometría referencial.** Los municipios piloto y los de un único punto se dibujan
+como un cuadrado de unos 5 km; los demás usan límites de OpenStreetMap. Ninguno es
+oficial: no sirven para áreas ni distancias.
 
 ## Despliegue
 
-El despliegue previsto es en Azure; para la interfaz se preparó la publicación en
-Azure Static Web Apps. No está completado ni verificado, y la plataforma de la API
-y la base de datos no está fijada formalmente (una decisión anterior establecía
-Render y Neon). No se garantiza disponibilidad.
+El despliegue previsto es en Azure y no está completado ni verificado; la
+plataforma de la API y la base no está fijada. No se garantiza disponibilidad.
 
 ## Trabajo futuro
 

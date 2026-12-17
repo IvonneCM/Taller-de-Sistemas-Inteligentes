@@ -77,6 +77,15 @@ también utiliza NASA POWER. Las fuentes observada y modelada no son equivalente
   acierta el modelo (M-13).
 - *Para reducirlo:* pedir las estaciones adicionales de esa lista.
 
+**Alto Beni: la predicción no es confiable (M-19).** La primera geocodificación
+(`data/reference/municipios_coordenadas.csv`, línea 15) ubicó a Alto Beni en la
+ciudad de La Paz (-16,51; -68,16), a más de 3.600 m y unos 130 km de su ubicación
+real en tierras bajas. El clima de NASA POWER y la predicción de ese municipio
+usan esas coordenadas. El registro de riesgos lo mantiene como **Declarado**, es
+decir, sin corregir ([risk_register.md](./risk_register.md), M-19). Corregirlo
+exige regenerar el clima con `data/reference/municipios_ubicacion.csv` y
+reentrenar, lo que cambia las métricas publicadas.
+
 ### A.4 Campañas, recursos y alertas
 
 La priorización de campañas y las recomendaciones de recursos utilizan dengue a
@@ -133,8 +142,11 @@ registradas y no garantizan ausencia futura de vulnerabilidades.
 Persisten límites documentados: el refresh token en `sessionStorage` es accesible
 ante un XSS; los contadores de login residen en memoria por instancia y se pierden
 al reiniciar; el bloqueo por correo puede impedir temporalmente el acceso legítimo.
-La confianza amplia en cabeceras del proxy permite riesgos sobre el límite por IP
-si se accede directamente a la API. La inmutabilidad de predicciones y alertas
+El límite por IP ya no confía en el primer valor de `X-Forwarded-For`: la API
+toma la IP que agrega el proxy, contando desde el final de la cabecera
+(`app/core/ip_cliente.py`). Falta comprobar en Azure que `PROXIES_DE_CONFIANZA`
+coincida con los proxies reales; si hay más de uno y el valor sigue en 1, todos
+los usuarios compartirían IP y 20 fallos bloquearían a todos. La inmutabilidad de predicciones y alertas
 se aplica en el código, no mediante un bloqueo de modificaciones en PostgreSQL.
 Estos riesgos y sus mitigaciones se detallan en la [revisión de seguridad](./revision_seguridad.md).
 
@@ -170,6 +182,17 @@ servicios. **No se garantiza el objetivo de disponibilidad (NFR-003).**
 - *Para reducirlo:* registrar la decisión de plataforma en un ADR, ejecutar el
   despliegue y repetir la prueba de humo y la revisión de seguridad en el
   entorno final.
+
+**El modelo no se reentrena solo y un boletín cargado no cambia las predicciones.**
+El proceso semanal (`.github/workflows/prediccion_semanal.yml`, que ejecuta
+`python -m app.ml.job_semanal`) genera predicciones con el modelo vigente a partir
+de `data/processed/panel_semanal_dengue_clima.csv`, un archivo del repositorio
+(`app/ml/features.py:26`). No incorpora casos nuevos, no reentrena ni cambia de
+versión. Un boletín subido con «Cargar un boletín» (`POST /boletines`,
+`app/api/routes/boletines.py:58-69`) se guarda en la base de datos y no llega a ese
+CSV. Mientras el CSV no cambie, cada lunes salen las mismas probabilidades con una
+fecha de generación nueva; no debe presentarse como un reentrenamiento semanal
+([reentrenamiento_y_version_modelo.md](./reentrenamiento_y_version_modelo.md)).
 
 ## B. Restricciones de los datos y modelos
 
