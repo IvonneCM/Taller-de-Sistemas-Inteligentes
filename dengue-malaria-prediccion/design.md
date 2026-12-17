@@ -230,6 +230,7 @@
 - `{id}` de `/zonas/{id}/...` es el id del municipio.
 - Vista completa de `/zonas/{id}/prediccion` (variables explicativas y modelo): `epidemiologo` y `admin`; el resto recibe la resumida, que mantiene probabilidad y confianza por REQ-003. El filtrado ocurre en el servidor.
 - `GET /alertas` aplica el mismo recorte: solo `epidemiologo` y `admin` reciben `variables_explicativas` y la justificación completa; al resto se le devuelve la lista vacía y la justificación sin los factores SHAP. La alerta sigue exigiendo variables en la base (REQ-005).
+- Límite de login por IP: la IP se toma contando desde el final de `X-Forwarded-For` según `PROXIES_DE_CONFIANZA` (por defecto 1); lo anterior lo puede escribir el cliente.
 - CORS: los orígenes permitidos salen de `CORS_ORIGINS` (separados por comas, sin `*`); sin la variable no se habilita.
 - Umbral de alerta por defecto: 70 % (referencial, ejemplo de REQ-009) cuando el admin no configuró ninguno; `POST /admin/umbrales` crea (201) o actualiza (200).
 - La autenticación y el RBAC son los de TASK-017/018 (`app/api/deps.py`: `get_current_user`, `require_role`); los endpoints de zonas, alertas y umbrales los reutilizan sin cambios.

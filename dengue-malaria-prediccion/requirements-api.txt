@@ -14,7 +14,7 @@ geoalchemy2==0.15.2
 
 # --- Autenticación / Seguridad ---
 PyJWT==2.15.1
-passlib[bcrypt]==1.7.4
+bcrypt==5.0.0
 python-multipart==0.0.31
 
 # Lectura de boletines en PDF subidos por una persona (POST /admin/boletines).
