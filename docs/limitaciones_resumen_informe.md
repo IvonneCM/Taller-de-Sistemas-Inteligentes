@@ -104,12 +104,13 @@ oficial: no sirven para áreas ni distancias.
 
 ## Despliegue
 
-El despliegue previsto es en Azure y no está completado ni verificado; la
-plataforma de la API y la base no está fijada. No se garantiza disponibilidad.
+La interfaz está publicada en Azure Static Web Apps, la API en Azure Container Apps
+y la base en Azure Database for PostgreSQL. El 17 de diciembre de 2026 las pruebas de
+humo pasaron contra ese entorno. Es un entorno de demostración, con una sola réplica
+de la API y el crédito de una suscripción de prueba: no se garantiza disponibilidad.
 
 ## Trabajo futuro
 
 Se requieren más años de datos semanales, series semanales de malaria, brotes
 confirmados con fecha, una definición de brote y umbral acordada con la autoridad
-sanitaria, indicadores de población y reporte, límites oficiales y un despliegue
-verificado.
+sanitaria, indicadores de población y reporte y límites oficiales.
