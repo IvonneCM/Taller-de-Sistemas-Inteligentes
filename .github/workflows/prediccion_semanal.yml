@@ -97,19 +97,7 @@ jobs:
           { echo "DATABASE_URL=$db"; echo "SECRET_KEY=$sk"; } >> "$GITHUB_ENV"
 
       - name: Abrir el firewall de PostgreSQL solo para este runner
-        run: |
-          ip=$(curl -fsS -m 20 https://api.ipify.org)
-          [[ "$ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || { echo "::error::No se pudo obtener la IP publica del runner."; exit 1; }
-          # Borra restos de ejecuciones anteriores que no pudieron limpiar.
-          for vieja in $(az postgres flexible-server firewall-rule list -g "$AZURE_RESOURCE_GROUP" -n "$POSTGRES_SERVER" \
-              --query "[?starts_with(name, 'gha-')].name" -o tsv); do
-            az postgres flexible-server firewall-rule delete -g "$AZURE_RESOURCE_GROUP" -n "$POSTGRES_SERVER" --rule-name "$vieja" --yes
-          done
-          regla="gha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          az postgres flexible-server firewall-rule create -g "$AZURE_RESOURCE_GROUP" -n "$POSTGRES_SERVER" \
-            --rule-name "$regla" --start-ip-address "$ip" --end-ip-address "$ip" -o none
-          echo "REGLA_FIREWALL=$regla" >> "$GITHUB_ENV"
-          echo "Regla temporal abierta: $regla"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/firewall_postgres.sh" abrir
 
       - name: Generar predicciones y evaluar alertas
         run: python -m app.ml.job_semanal ${{ inputs.forzar && '--forzar' || '' }}
@@ -131,7 +119,4 @@ jobs:
 
       - name: Cerrar el firewall
         if: always() && env.REGLA_FIREWALL != ''
-        run: |
-          az postgres flexible-server firewall-rule delete -g "$AZURE_RESOURCE_GROUP" -n "$POSTGRES_SERVER" \
-            --rule-name "$REGLA_FIREWALL" --yes
-          echo "Regla temporal borrada: $REGLA_FIREWALL"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/firewall_postgres.sh" cerrar

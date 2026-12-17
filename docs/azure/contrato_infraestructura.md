@@ -97,7 +97,7 @@ secreto va en el repositorio, en este documento ni en el chat del equipo.
 Formato de `DATABASE_URL`:
 
 ```
-postgresql://USUARIO:CONTRASEÑA@psql-gatobyte-gb26.postgres.database.azure.com:5432/dengue_malaria?sslmode=require
+postgresql://USUARIO:<CLAVE>@psql-gatobyte-gb26.postgres.database.azure.com:5432/dengue_malaria?sslmode=require
 ```
 
 Usar una contraseña larga de **solo letras y números**: otros símbolos hay que
