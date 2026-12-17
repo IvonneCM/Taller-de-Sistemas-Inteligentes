@@ -6,13 +6,61 @@ lee; nunca actualiza ni borra.
 """
 
 import json
+import threading
+import time
+
+from pydantic import TypeAdapter
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, aliased
 
 from app.models import (
     Departamento, Enfermedad, Modelo, Municipio, Prediccion,
 )
+from app.schemas.zonas import ZonaRiesgo
 from app.services.errores import RecursoNoEncontrado
+
+# M-18 / NFR-004: la respuesta del mapa pesa varios MB (poligonos) y es la misma
+# para todos los usuarios. Se guarda ya serializada, por proceso, y se rehace si
+# cambia la cantidad o el ultimo id de predicciones o municipios. El TTL cubre
+# cambios que no mueven esos valores (p. ej. corregir una geometria).
+_CACHE_TTL_SEGUNDOS = 60
+_cache: dict[int | None, tuple[tuple, float, bytes]] = {}
+_cache_candado = threading.Lock()
+_zonas_json = TypeAdapter(list[ZonaRiesgo])
+
+
+def _version_datos(db: Session) -> tuple:
+    def resumen(modelo):
+        return (
+            select(func.count(modelo.id)).scalar_subquery(),
+            select(func.max(modelo.id)).scalar_subquery(),
+        )
+
+    return tuple(db.execute(select(*resumen(Prediccion), *resumen(Municipio))).one())
+
+
+def zonas_riesgo_json(db: Session, *, enfermedad_id: int | None = None) -> bytes:
+    """`listar_zonas_riesgo` serializado a JSON, con cache (REQ-001, NFR-004)."""
+    version = _version_datos(db)
+
+    def vigente():
+        guardado = _cache.get(enfermedad_id)
+        if guardado and guardado[0] == version and time.monotonic() < guardado[1]:
+            return guardado[2]
+        return None
+
+    cuerpo = vigente()
+    if cuerpo is not None:
+        return cuerpo
+    # Un solo hilo la rehace; los que llegan a la vez esperan y la reutilizan.
+    with _cache_candado:
+        cuerpo = vigente()
+        if cuerpo is None:
+            zonas = listar_zonas_riesgo(db, enfermedad_id=enfermedad_id)
+            cuerpo = _zonas_json.dump_json(_zonas_json.validate_python(zonas))
+            _cache[enfermedad_id] = (version, time.monotonic() + _CACHE_TTL_SEGUNDOS, cuerpo)
+        return cuerpo
+
 
 def _vigentes(*, municipio_id: int | None = None, enfermedad_id: int | None = None):
     """Subconsulta con la ultima prediccion por (municipio, enfermedad)."""

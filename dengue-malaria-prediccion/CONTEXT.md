@@ -942,3 +942,16 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 - **Pendiente:** opcionalmente citarla en `resultados_experimentales.md`.
   `tests/ml/test_job_semanal.py` necesita PostgreSQL en el puerto 5433 (16
   errores si está apagado; no relacionado).
+
+---
+
+## Sesión 2026-12-16 — DILAN-1, 2 y 3 (Ivonne)
+
+- **DILAN-2, verificada en Azure sin cambios:** `/docs`, `/redoc` y `/openapi.json` dan 404; el
+  preflight CORS pasa desde la web y da 400 desde otro dominio; el sexto login fallido da 429. No se
+  probó el límite por IP ni `PROXIES_DE_CONFIANZA`.
+- **DILAN-3:** `.github/workflows/humo-azure.yml`. Falta crear los secretos `SMOKE_EMAIL` y
+  `SMOKE_PASSWORD`, verlo correr en GitHub y que Ignacio lo llame desde el pipeline de la API.
+- **DILAN-1, implementada y medida solo en local, sin desplegar:** caché en memoria de la respuesta
+  de `/zonas/riesgo`. Datos simulados, 350 municipios, p95 con 25 usuarios: de 11 240 ms a 930 ms.
+  509 pruebas de backend en verde (45 omitidas). Falta desplegar y medir en Azure.

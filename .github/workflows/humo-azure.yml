@@ -1,0 +1,59 @@
+# Pruebas de humo contra la API de Azure (DILAN-3): health, login y zonas/riesgo.
+# Usa scripts/smoke_test.py; solo lee, no cambia datos (aparte del refresh token del login).
+#
+# Corre:
+#   - despues de cada publicacion correcta de la interfaz,
+#   - a mano (Actions > Humo - Azure > Run workflow),
+#   - desde otro workflow. En el pipeline de la API, despues del job que despliega:
+#         humo:
+#           needs: desplegar
+#           uses: ./.github/workflows/humo-azure.yml
+#           secrets: inherit
+#
+# Necesita: la variable VITE_API_URL (ya la usa la interfaz) y los secretos
+# SMOKE_EMAIL y SMOKE_PASSWORD (un usuario de demostracion de Azure).
+name: Humo - Azure
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  workflow_run:
+    workflows: ["Frontend - Azure Static Web Apps"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  humo:
+    name: Health, login y zonas/riesgo
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SMOKE_URL: ${{ vars.VITE_API_URL }}
+      SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+      SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+      # La API puede estar dormida (0 replicas): la primera respuesta tarda.
+      SMOKE_TIMEOUT: "60"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Sin credenciales el script omite el login y saldria en verde: aqui eso es un error.
+      - name: Comprobar configuracion
+        run: |
+          falta=0
+          for v in SMOKE_URL SMOKE_EMAIL SMOKE_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Falta $v (Settings > Secrets and variables > Actions)."
+              falta=1
+            fi
+          done
+          exit $falta
+
+      - name: Pruebas de humo
+        run: python dengue-malaria-prediccion/scripts/smoke_test.py

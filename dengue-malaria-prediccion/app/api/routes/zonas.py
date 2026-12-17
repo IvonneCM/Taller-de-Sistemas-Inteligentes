@@ -6,7 +6,7 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_role
@@ -42,7 +42,10 @@ def zonas_riesgo(
             servicio_predicciones.validar_enfermedad(db, enfermedad_id)
         except RecursoNoEncontrado as error:
             raise _no_encontrado(error)
-    return servicio_predicciones.listar_zonas_riesgo(db, enfermedad_id=enfermedad_id)
+    return Response(
+        servicio_predicciones.zonas_riesgo_json(db, enfermedad_id=enfermedad_id),
+        media_type="application/json",
+    )
 
 
 @router.get(
