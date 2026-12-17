@@ -30,7 +30,7 @@ como presentes en el repositorio.
 | JWT y expiración de tokens | Implementado y probado localmente | `app/core/security.py`, `app/api/routes/auth.py`; login, refresh, access/refresh expirados, token sin `exp`, rotación y logout en `tests/api/`. |
 | RBAC aplicado en backend | Dependencia implementada y probada; endpoints de negocio aún pendientes | `app/api/deps.py`; 401 sin token, 403 por rol y access expirado en `tests/api/test_rbac.py`. La matriz de endpoints se completará con TASK-019 en adelante. |
 | Hash de contraseñas | Implementado y probado localmente | `bcrypt` en `app/core/security.py`; el modelo exige hash con prefijo `$2`. |
-| HTTPS/TLS | Pendiente en Azure | El destino previsto del despliegue es Azure. Falta verificar ahí el certificado válido y la redirección 301 de `http://` a `https://` (ver `docs/revision_seguridad.md`, PENDIENTE DE AZURE). La verificación del 2026-10-26 corresponde al despliegue anterior en Render. |
+| HTTPS/TLS | Verificado en Azure (2026-12-16) | La API (`https://ca-gatobyte-api.gentleglacier-0cd54cf6.westus.azurecontainerapps.io`) y la interfaz (`https://salmon-wave-0510b060f.5.azurestaticapps.net`) responden por HTTPS con certificado válido; `http://` redirige con 301 a `https://`; ambas envían `Strict-Transport-Security`. Detalle en `docs/revision_seguridad.md`. La verificación del 2026-10-26 fue en Render. |
 | Auditoría inmutable | Diseñado, no implementado | NFR-009 y migraciones pendientes. |
 
 Una decisión documentada no debe presentarse como control operativo hasta que
@@ -123,7 +123,7 @@ controlar acceso, especialmente en municipios o periodos con conteos bajos.
 - `.env` continuará excluido de Git.
 - `.env.example` documentará nombres y valores ficticios, nunca credenciales
   activas.
-- Render y Neon (variables de entorno del servicio) almacenarán los secretos fuera del código.
+- Azure Key Vault guarda `database-url` y `secret-key`; la API los lee con una identidad administrada. En GitHub no queda la contraseña de la base ni la clave JWT.
 - Toda credencial expuesta se revocará y rotará; eliminarla de un commit no
   basta para considerarla segura.
 - El equipo ejecutará una búsqueda de secretos antes de cada integración y

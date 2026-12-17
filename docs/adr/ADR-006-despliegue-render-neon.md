@@ -1,6 +1,6 @@
 # ADR-006: Render + Neon como plataforma de despliegue
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por [ADR-008](./ADR-008-despliegue-azure.md) (2026-12-16)
 - **Fecha:** 2026-10-26
 - **Decisores:** Equipo SIPTB
 - **Reemplaza a:** [ADR-003](./ADR-003-despliegue-railway.md)

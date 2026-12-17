@@ -1,0 +1,225 @@
+# Despliegue de la API en Azure Container Apps (IGNACIO-5, ADR-008).
+#
+# Corre solo al llegar cambios del backend a `main`. La identidad de Azure
+# (id-gatobyte-github) solo acepta a este repositorio en la rama `main`, asi que
+# ejecutarlo desde otra rama falla al iniciar sesion: es intencional.
+#
+# Orden pensado para no publicar una imagen rota:
+#   1. se construye la imagen una sola vez;
+#   2. se prueba en el propio runner contra un PostGIS efimero (migraciones
+#      incluidas, igual que al arrancar en Azure) ANTES de iniciar sesion en Azure;
+#   3. solo si pasa, se sube con el hash del commit (nunca `latest`) y se
+#      actualiza la API; la imagen que se despliega es la misma que se probo;
+#   4. se espera a que la revision nueva este lista, se prueba la URL publica y,
+#      si algo falla despues del cambio, se vuelve a la imagen anterior.
+#
+# Limites conocidos: la reversa no deshace migraciones de base de datos; la
+# prueba previa migra una base vacia, no la de produccion. Falta el inicio de
+# sesion real en la prueba de humo (DILAN-3) hasta que haya usuarios cargados.
+#
+# Variables necesarias (Settings > Secrets and variables > Actions > Variables):
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_RESOURCE_GROUP,
+#   ACR_NAME, CONTAINERAPP_NAME. Ninguna es secreta; no hay secretos en este archivo.
+name: Despliegue API - Azure
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - dengue-malaria-prediccion/app/**
+      - dengue-malaria-prediccion/alembic/**
+      - dengue-malaria-prediccion/alembic.ini
+      - dengue-malaria-prediccion/Dockerfile
+      - dengue-malaria-prediccion/.dockerignore
+      - dengue-malaria-prediccion/requirements-api.txt
+      - .github/workflows/deploy-api.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # necesario para iniciar sesion en Azure sin contrasena
+
+# Un despliegue a la vez; uno en curso no se cancela a medias.
+concurrency:
+  group: despliegue-api
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    name: Probar, subir y desplegar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        shell: bash
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dengue_malaria_deploy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dengue_malaria_deploy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      ACR_NAME: ${{ vars.ACR_NAME }}
+      CONTAINERAPP_NAME: ${{ vars.CONTAINERAPP_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validar la configuracion
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          faltan=""
+          for v in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP ACR_NAME CONTAINERAPP_NAME; do
+            if [ -z "${!v}" ]; then faltan="$faltan $v"; fi
+          done
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan variables de GitHub (Settings > Secrets and variables > Actions > Variables):$faltan"
+            exit 1
+          fi
+          case "$ACR_NAME" in
+            *[!a-z0-9]*) echo "::error::ACR_NAME solo admite letras minusculas y numeros"; exit 1 ;;
+          esac
+          echo "IMAGE=${ACR_NAME}.azurecr.io/api:${GITHUB_SHA}" >> "$GITHUB_ENV"
+
+      # --- 1. Construir una sola vez -------------------------------------------
+      - name: Construir la imagen api
+        working-directory: dengue-malaria-prediccion
+        run: docker build --pull --target api -t "$IMAGE" .
+
+      # --- 2. Probarla antes de tocar Azure ------------------------------------
+      - name: Probar la imagen (arranque, migraciones, salud, CORS, usuario)
+        run: |
+          fallar() {
+            echo "::error::$1"
+            docker logs api-prueba 2>&1 | tail -60
+            exit 1
+          }
+          codigo() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+
+          # Misma configuracion que en produccion; los valores son solo de esta prueba.
+          docker run -d --name api-prueba --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/dengue_malaria_deploy \
+            -e SECRET_KEY="$(openssl rand -hex 32)" \
+            -e ENVIRONMENT=production -e RUN_MIGRATIONS=1 -e PORT=8000 \
+            -e CORS_ORIGINS=https://web-de-prueba.example \
+            "$IMAGE" >/dev/null
+
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8000/health/ready >/dev/null 2>&1; then break; fi
+            if [ "$i" = 40 ]; then fallar "La imagen no quedo lista en 2 minutos (migraciones o arranque)."; fi
+            sleep 3
+          done
+
+          [ "$(codigo http://localhost:8000/health)" = 200 ] || fallar "/health no responde 200."
+          curl -fsS http://localhost:8000/health/ready | grep -q '"database":"ok"' || fallar "/health/ready no confirma la base."
+          [ "$(codigo http://localhost:8000/docs)" = 404 ] || fallar "/docs deberia estar apagado en produccion."
+
+          curl -s -i -X OPTIONS http://localhost:8000/auth/login \
+            -H "Origin: https://web-de-prueba.example" -H "Access-Control-Request-Method: POST" \
+            | grep -qi '^access-control-allow-origin: https://web-de-prueba.example' \
+            || fallar "El CORS no acepta el origen configurado."
+          if curl -s -i -X OPTIONS http://localhost:8000/auth/login \
+              -H "Origin: https://otro.example" -H "Access-Control-Request-Method: POST" \
+              | grep -qi '^access-control-allow-origin:'; then
+            fallar "El CORS acepta un origen que no esta en CORS_ORIGINS."
+          fi
+
+          [ "$(docker run --rm "$IMAGE" id -u)" != 0 ] || fallar "La imagen corre como root."
+          docker run --rm "$IMAGE" test -f app/ml/artifacts/baseline_dengue_t3_v1.json \
+            || fallar "Faltan los modelos entrenados dentro de la imagen."
+          echo "Imagen verificada: $IMAGE"
+
+      - name: Limpiar el contenedor de prueba
+        if: always()
+        run: docker rm -f api-prueba >/dev/null 2>&1 || true
+
+      # --- 3. Subir y desplegar (solo si lo anterior paso) ---------------------
+      - name: Iniciar sesion en Azure (sin contrasena)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Preparar la CLI y anotar la imagen actual
+        run: |
+          az extension add --name containerapp --upgrade -y --only-show-errors
+          PREV_IMAGE=$(az containerapp show -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" \
+            --query "properties.template.containers[0].image" -o tsv)
+          echo "PREV_IMAGE=$PREV_IMAGE" >> "$GITHUB_ENV"
+          echo "Imagen actual en Azure: $PREV_IMAGE"
+
+      - name: Subir la imagen al registro
+        run: |
+          az acr login --name "$ACR_NAME"
+          docker push "$IMAGE"
+
+      - name: Actualizar la API
+        run: |
+          az containerapp update -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" \
+            --image "$IMAGE" --query "properties.provisioningState" -o tsv
+          echo "ACTUALIZADO=1" >> "$GITHUB_ENV"
+
+      # --- 4. Comprobar y, si falla, volver atras ------------------------------
+      - name: Esperar la revision nueva y probar la URL publica
+        run: |
+          REV=""
+          for i in $(seq 1 30); do
+            REV=$(az containerapp revision list -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" \
+              --query "[?properties.template.containers[0].image=='$IMAGE'] | sort_by(@, &properties.createdTime) | [-1].name" -o tsv)
+            LISTA=$(az containerapp show -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" \
+              --query "properties.latestReadyRevisionName" -o tsv)
+            if [ -n "$REV" ] && [ "$REV" = "$LISTA" ]; then break; fi
+            if [ "$i" = 30 ]; then
+              echo "::error::La revision nueva ($REV) no quedo lista en 10 minutos."
+              az containerapp revision list -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" -o table || true
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "REVISION=$REV" >> "$GITHUB_ENV"
+
+          FQDN=$(az containerapp show -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" \
+            --query "properties.configuration.ingress.fqdn" -o tsv)
+          echo "API_URL=https://$FQDN" >> "$GITHUB_ENV"
+
+          # La primera peticion despierta la API si estaba en cero replicas.
+          for i in $(seq 1 20); do
+            if curl -fsS -m 30 "https://$FQDN/health/ready" | grep -q '"database":"ok"'; then
+              [ "$(curl -s -o /dev/null -m 30 -w '%{http_code}' "https://$FQDN/health")" = 200 ] && exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::La URL publica no responde /health/ready con la base en ok."
+          az containerapp logs show -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" --tail 50 || true
+          exit 1
+
+      - name: Volver a la imagen anterior (la prueba posterior fallo)
+        if: failure() && env.ACTUALIZADO == '1' && env.PREV_IMAGE != ''
+        run: |
+          echo "::warning::Volviendo a $PREV_IMAGE. Las migraciones de base de datos no se deshacen."
+          az containerapp update -g "$AZURE_RESOURCE_GROUP" -n "$CONTAINERAPP_NAME" --image "$PREV_IMAGE"
+
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo "### Despliegue de la API"
+            echo "- Imagen nueva: \`${IMAGE:-no construida}\`"
+            echo "- Imagen anterior: \`${PREV_IMAGE:-desconocida}\`"
+            echo "- Revision: \`${REVISION:-sin revision}\`"
+            echo "- URL: ${API_URL:-sin URL}"
+            echo "- Reversa manual: \`az containerapp update -g ${AZURE_RESOURCE_GROUP} -n ${CONTAINERAPP_NAME} --image ${PREV_IMAGE:-IMAGEN_ANTERIOR}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

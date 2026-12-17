@@ -1,7 +1,7 @@
 """Cabeceras de seguridad de la API (TASK-035, hallazgos H-4 y H-9, NFR-005).
 
 Se agregan a TODAS las respuestas, incluidos los errores. En produccion ademas se
-envia `Strict-Transport-Security` (Render sirve la API solo por HTTPS) y una CSP
+envia `Strict-Transport-Security` (Azure Container Apps sirve la API solo por HTTPS) y una CSP
 cerrada: en produccion no se publica /docs ni /redoc (TASK-035), asi que no hace
 falta cargar nada desde otros origenes. En desarrollo se omiten esas dos para no
 romper la documentacion interactiva ni forzar HTTPS en localhost.

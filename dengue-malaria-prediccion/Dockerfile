@@ -1,7 +1,7 @@
 # Python fijado en 3.12 (stack de CLAUDE.md / design.md §1).
 # Dos imagenes desde este archivo (docker build --target <api|ml>):
 #   api -> solo sirve la API (ligera). Es la ULTIMA etapa a proposito: un
-#          `docker build .` sin --target (p. ej. Railway) construye la API.
+#          `docker build .` sin --target construye la API.
 #   ml  -> ETL, limpieza, prediccion semanal y SHAP (pandas, xgboost, shap).
 FROM python:3.12-slim AS base
 
@@ -36,7 +36,7 @@ COPY alembic ./alembic
 COPY app ./app
 USER appuser
 
-# Railway inyecta PORT; en local queda 8000. Sin secretos en la imagen:
+# PORT es 8000 por defecto (la Container App apunta a ese puerto). Sin secretos en la imagen:
 # DATABASE_URL, SECRET_KEY, etc. se pasan como variables de entorno.
 EXPOSE 8000
 # RUN_MIGRATIONS=1 aplica `alembic upgrade head` antes de arrancar (si falla, la
