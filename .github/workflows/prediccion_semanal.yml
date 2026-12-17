@@ -1,7 +1,7 @@
 # Prediccion semanal (TASK-016). Diseno de Ignacio en docs/guia_despliegue_render_neon.md §6;
-# el modulo que ejecuta es app/ml/job_semanal.py. Corre contra la base de Neon.
+# el modulo que ejecuta es app/ml/job_semanal.py. Corre contra la base que apunte el secreto DATABASE_URL.
 #
-# Requiere los secretos del repositorio DATABASE_URL (la URL de Neon) y SECRET_KEY
+# Requiere los secretos del repositorio DATABASE_URL (la URL de la base del despliegue, con ?sslmode=require) y SECRET_KEY
 # (de 32 o mas caracteres), en Settings > Secrets and variables > Actions.
 # Sin ellos el job falla en el primer paso y avisa; no hace nada a medias.
 name: Prediccion semanal

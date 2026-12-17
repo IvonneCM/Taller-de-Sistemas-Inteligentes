@@ -87,7 +87,7 @@ Sin ningún campo de datos personales de pacientes (REQ-020). Solo existe el **h
 
 **Decisión sobre malaria ([ADR-005](./adr/ADR-005-malaria-acumulado-en-bd.md)):** en la base se guarda solo el acumulado SE1-13, porque no existe serie semanal de malaria en ninguna fuente. En la zona piloto son **3 filas** (Guayaramerín 293, Ixiamas 156, San Buenaventura 1; Palos Blancos no figura en la tabla de malaria). Consecuencias:
 - No hay rezagos semanales de malaria desde la BD: **TASK-011 (rezagos), TASK-034 (validación retrospectiva) y las vistas de historial solo cubren dengue.**
-- El **modelo de malaria entrena con `data/processed/panel_bloques_malaria_clima.csv`** (22 municipios, bloques de semanas), no con esta tabla.
+- Los datos para un modelo de malaria están en `data/processed/panel_bloques_malaria_clima.csv` (22 municipios, bloques de semanas; incluye FILADELFIA, que no está en `malaria_municipal_validado.csv`, con 21), no en esta tabla. Hoy no hay un modelo de malaria desplegado (ADR-005).
 - Si SEDES/SNIS entrega casos semanales, se ingieren como filas semanales (igual que dengue) sin cambiar el esquema.
 
 Reglas para quien consuma la tabla (features, API):

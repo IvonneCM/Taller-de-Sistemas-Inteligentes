@@ -54,8 +54,8 @@ No se estima, reparte ni interpola nada. Dengue sigue como serie semanal.
   - Dengue y malaria quedan con granularidad distinta en la misma tabla: quien consuma
     `casos_epidemiologicos` debe filtrar por `fuente` y no sumar filas acumuladas con
     semanales de la misma enfermedad.
-- **Mitigación para el modelo:** el modelo de malaria entrena con
-  `data/processed/panel_bloques_malaria_clima.csv` (22 municipios, 101 bloques utilizables,
+- **Mitigación para el modelo:** un modelo de malaria entrenaría con (hoy no hay ninguno
+  desplegado) `data/processed/panel_bloques_malaria_clima.csv` (22 municipios, 101 bloques utilizables,
   con `casos_por_semana`), no con la base de datos. Ver `docs/guia_entrega_fase2.md`.
 - **Limitación a declarar:** debe figurar en el informe final (TASK-036) y en el Risk
   Register (Fase 9): malaria no tiene serie semanal en la fuente.

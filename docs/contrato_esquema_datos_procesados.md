@@ -26,7 +26,7 @@ actualiza en el mismo commit — nunca al revés.
   - *Piloto SENAMHI* (§3-§7): 4 municipios (GUAYARAMERIN, IXIAMAS,
     PALOS BLANCOS, SAN BUENAVENTURA), únicos con estación real. Clima SE3-13.
   - *Ampliada* (§7bis en adelante): los 28 municipios con dengue y los 22
-    con malaria, con clima de reanálisis NASA POWER. Es la que debe usar el modelo.
+    con malaria del panel de bloques (21 en el dato validado; FILADELFIA solo está en el panel), con clima de reanálisis NASA POWER. Es la que debe usar el modelo.
 - **Epidemiología:** dengue tiene serie semanal real por municipio
   (SE1-13 de 2026). Malaria **no**: solo acumulados SE1-k por boletín, de
   los que se reconstruyen bloques de semanas (ver §7bis).
