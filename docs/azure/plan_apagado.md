@@ -2,7 +2,9 @@
 
 Escrito el 2026-12-16 (IGNACIO-9). **Todavía no se ejecutó.** Los nombres salen del
 [contrato de infraestructura](contrato_infraestructura.md). Responsable de ejecutarlo:
-**Ignacio**; si no está, cualquiera de los otros cuatro (todos son Owner del grupo).
+**Ignacio** (Contributor del grupo); si no está, **Dilan** (Owner por la suscripción).
+Desde el 2026-12-17 los demás tienen solo los permisos de su tarea y no pueden borrar el
+grupo (ver [guía de accesos](guia_accesos.md), §4).
 
 **Terminado cuando:** `rg-gatobyte-prod` ya no existe y nada sigue cobrando crédito.
 

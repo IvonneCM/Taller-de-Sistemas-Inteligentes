@@ -47,15 +47,28 @@ lista del paso 1 (Brazil South si está; si no, East US 2).
 En `rg-gatobyte-prod` → **Access control (IAM)** → **Add** → **Add role
 assignment**:
 
-1. **Role:** pestaña *Privileged administrator roles* → **Owner**.
-2. **Members:** **Select members** → escribe el correo de cada uno. Si no está en
-   el directorio, eso lo invita y le llega un correo.
-3. Si aparece la pestaña **Conditions**, elige la opción recomendada (permite
-   asignar todos los roles salvo los de administrador).
-4. **Review + assign**.
+1. **Role:** el de la tabla. **No se asigna Owner a los integrantes.**
+2. **Members:** **Select members** → escribe el correo. Si no está en el
+   directorio, eso lo invita y le llega un correo.
+3. **Review + assign**.
 
-El rol es **sobre el grupo, no sobre la suscripción**: dentro del grupo cada uno
-puede crear, cambiar y borrar; fuera de él no puede tocar nada.
+Roles vigentes desde el 2026-12-17, según la tarea de cada uno:
+
+| Integrante | Rol | Sobre qué |
+|---|---|---|
+| Ignacio (infraestructura) | Contributor | El grupo |
+| Ignacio | Key Vault Secrets Officer | `kv-gatobyte-gb26` |
+| Ivonne (despliegues) | Reader | El grupo |
+| Ivonne | Container Apps Contributor | `ca-gatobyte-api` |
+| Ivonne | AcrPush | `acrgatobytegb26` |
+| Ivonne | Key Vault Secrets User | `kv-gatobyte-gb26` |
+| Tania (datos) | Reader | El grupo |
+| Tania | Contributor | `psql-gatobyte-gb26` |
+| Adriana (demo y pruebas) | Reader | El grupo |
+
+Dilan es Owner por ser el dueño de la suscripción. Los roles sobre un recurso se
+asignan cuando ese recurso ya existe. Antes del 2026-12-17 los otros cuatro
+tenían Owner del grupo.
 
 Si el portal no deja invitar (algunas universidades lo bloquean), manda el
 mensaje de error. No compartas tu contraseña.

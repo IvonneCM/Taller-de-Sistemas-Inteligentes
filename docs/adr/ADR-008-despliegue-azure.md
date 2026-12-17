@@ -82,8 +82,10 @@ algo cambia, se cambia allí primero.
   de Azure (de cualquier cliente); la protección es la contraseña y TLS. Se acepta para
   un proyecto con datos agregados y sin pacientes (REQ-020). Debe constar en la revisión
   de seguridad (DILAN-4).
-- **Roles.** Los cinco integrantes son Owner del grupo. Entre ellos IAM no separa nada;
-  lo que sí se acota son las identidades de máquina.
+- **Roles.** Al desplegar, los cinco integrantes tenían Owner y solo se acotaban las
+  identidades de máquina. **Actualizado el 2026-12-17:** cada integrante tiene el rol de
+  su tarea y Owner queda solo en la cuenta dueña de la suscripción (tabla en
+  `docs/azure/guia_accesos.md` §4).
 - **La interfaz puede quedar en otra región** que la API: Static Web Apps no se ofrece
   en West US. No cambia el diseño, pero hay que encontrar una región aceptada.
 - **Predicción semanal.** El workflow lee la base de Azure por el Key Vault, así que
