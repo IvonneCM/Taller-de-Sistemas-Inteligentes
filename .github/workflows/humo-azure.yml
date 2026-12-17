@@ -2,7 +2,7 @@
 # Usa scripts/smoke_test.py; solo lee, no cambia datos (aparte del refresh token del login).
 #
 # Corre:
-#   - despues de cada publicacion correcta de la interfaz,
+#   - despues de cada publicacion correcta de la interfaz o de la API,
 #   - a mano (Actions > Humo - Azure > Run workflow),
 #   - desde otro workflow. En el pipeline de la API, despues del job que despliega:
 #         humo:
@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
   workflow_call:
   workflow_run:
-    workflows: ["Frontend - Azure Static Web Apps"]
+    workflows: ["Frontend - Azure Static Web Apps", "Despliegue API - Azure"]
     types: [completed]
 
 permissions:
