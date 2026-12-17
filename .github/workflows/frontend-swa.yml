@@ -1,8 +1,16 @@
-# Despliegue manual del frontend en Azure Static Web Apps. Se compila aqui
-# (skip_app_build) para fijar VITE_API_URL y el origen de la API en la CSP.
+# Despliegue del frontend en Azure Static Web Apps. Corre con push a main si
+# cambia el frontend o este workflow, y tambien a mano (workflow_dispatch).
+# Se compila aqui (skip_app_build) para fijar VITE_API_URL y el origen de la
+# API en la CSP.
 name: Frontend - Azure Static Web Apps
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dengue-malaria-prediccion/frontend/**"
+      - ".github/workflows/frontend-swa.yml"
   workflow_dispatch:
 
 permissions:
