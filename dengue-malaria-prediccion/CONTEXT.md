@@ -999,3 +999,12 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
   «Propuesto» aunque la demo ya lo usa. (7) Apagar Render y borrar la base de Neon tras ensayar la demo
   dos veces (TODOS-1) y borrar los secretos `DATABASE_URL` y `SECRET_KEY` de Neon en GitHub.
 
+
+---
+
+## Sesión 2026-12-17 — Cierre de DILAN-1, 2 y 3 (Ivonne)
+
+- **DILAN-1 cerrada:** caché de `/zonas/riesgo` desplegada (`3d41e6f`). En Azure, 25 usuarios: p95 de
+  2448 ms a 1707 ms, sin errores. Detalle en `docs/medicion_zonas_riesgo_azure.md`.
+- **DILAN-3 cerrada:** «Humo - Azure» corrió solo tras el despliegue de la API y pasó.
+- **Queda:** DILAN-6 (tabla con 1, 5, 10 y 25 usuarios) no se hizo.
