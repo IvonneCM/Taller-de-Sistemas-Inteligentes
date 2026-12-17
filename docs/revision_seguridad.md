@@ -83,7 +83,7 @@ Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la confi
 | 24 | Cabeceras de seguridad y CSP | CUMPLE | `dengue-malaria-prediccion/app/core/cabeceras_seguridad.py`, `dengue-malaria-prediccion/frontend/nginx.conf:17-22`, `dengue-malaria-prediccion/frontend/public/staticwebapp.config.json`. |
 | 25 | npm audit sin avisos graves ni críticos | CUMPLE | Tras subir `vite` a 8.3.7 (`dengue-malaria-prediccion/frontend/package.json:25`): 0 vulnerabilidades. |
 | 26 | pip-audit sin avisos | CUMPLE | `requirements-api.txt` y `requirements-ml.txt`: sin vulnerabilidades conocidas. |
-| 27 | Postgres sin acceso abierto a internet | PENDIENTE DE AZURE | Reglas de red o firewall del servidor de base de datos. Diseño: acceso público con firewall, regla «servicios de Azure» (la usa la API; deja entrar a recursos de Azure de cualquier cliente, protegidos por contraseña y TLS) y reglas temporales por IP que se borran al terminar. Falta listar las reglas reales y anotarlas aquí. |
+| 27 | Postgres sin acceso abierto a internet | CUMPLE (riesgo aceptado) | Reglas listadas el 2026-12-16 con `az postgres flexible-server firewall-rule list`: 4 reglas y ninguna abre el rango completo de internet. Una es «servicios de Azure» (`0.0.0.0`, la que usa la API; deja entrar a recursos de Azure de cualquier cliente, protegidos por contraseña y TLS) y tres son IP individuales de integrantes del equipo (no se anotan aquí). **Riesgo aceptado:** la regla de servicios de Azure. **Por hacer:** borrar las reglas por IP cuando terminen de cargar datos. |
 | 28 | HTTPS en la API y la interfaz, con redirección desde HTTP | CUMPLE | Verificado el 2026-12-16: la API y la interfaz responden por HTTPS con certificado válido (`curl` sin `-k`); `http://` redirige con 301 a `https://` en ambas; la API envía `Strict-Transport-Security` (`max-age=31536000; includeSubDomains`) y la interfaz también (`max-age=31536000`). |
 | 29 | Permisos mínimos (identidades, roles y usuario de base de datos) | PENDIENTE DE AZURE | Identidades de máquina acotadas: `id-gatobyte-api` (AcrPull y Key Vault Secrets User) e `id-gatobyte-github` (AcrPush, Contributor solo sobre la Container App, Key Vault Secrets User y un rol propio que solo crea y borra reglas de firewall de PostgreSQL). Abierto: los 5 integrantes son Owner del grupo, y la API usa la cuenta de administración de la base en lugar de un usuario con permisos limitados. |
 
@@ -103,7 +103,7 @@ Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la confi
 ## 6. Límites de esta revisión
 
 - No se hicieron pruebas de penetración ni de carga.
-- La configuración real de Azure se revisó solo en parte y desde fuera, el 2026-12-16 (controles 18, 20 y 28). Los demás (22, 27 y 29) siguen PENDIENTE DE AZURE.
+- La configuración real de Azure se revisó solo en parte y desde fuera, el 2026-12-16 (controles 18, 20, 27 y 28). Los demás (22 y 29) siguen PENDIENTE DE AZURE.
 - No se escanearon imágenes de Docker en esta revisión.
 - gitleaks detecta patrones conocidos: un secreto con un formato inusual podría no detectarse.
 
@@ -127,7 +127,7 @@ Cubre las secciones 2 a 6 salvo los controles PENDIENTE DE AZURE. Al firmar se d
 
 Solo se firma cuando se verifiquen los controles PENDIENTE DE AZURE (18, 20, 22, 27, 28 y 29), se cierre H-10 y se compruebe `PROXIES_DE_CONFIANZA` (H-8, control 9).
 
-*Estado al 2026-12-16 (nota de Ignacio, nadie ha firmado esta parte):* verificados 18, 20 y 28; siguen abiertos 22, 27 y 29, H-10 y la comprobación de `PROXIES_DE_CONFIANZA`.
+*Estado al 2026-12-16 (nota de Ignacio, nadie ha firmado esta parte):* verificados 18, 20, 27 y 28; siguen abiertos 22 y 29, H-10 y la comprobación de `PROXIES_DE_CONFIANZA`.
 
 | Integrante | Revisó | Fecha | Firma |
 |---|---|---|---|
