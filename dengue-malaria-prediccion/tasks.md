@@ -366,6 +366,14 @@ considerarse listo para el piloto.*
       chequeo puntual sin HTTP ni polígonos realistas y no es comparable.
       *Si hiciera falta más:* simplificar los polígonos, devolver la geometría
       aparte o comprimir la respuesta; cambiaría el contrato de la API.
+      *Medición en Azure, 2026-12-17 (Adriana):* 1, 5, 10 y 25 usuarios, 60 s
+      por nivel, API en West US con 1 réplica, datos de demostración (no 350
+      municipios). p95 entre 1 433 ms y 1 690 ms: por debajo de 2 s en todos
+      los niveles que terminaron. Con 25 usuarios hubo respuestas cortadas
+      (`IncompleteRead`, 0,3 % y 0,1 %) de causa no determinada, y una corrida
+      no terminó. No es comparable directamente con la medición local de
+      octubre. Detalle en
+      [`docs/medicion_zonas_riesgo_azure.md`](docs/medicion_zonas_riesgo_azure.md).
 
 - [x] **TASK-034** _(Resp.: Ivonne)_ [NFR-001, NFR-002] Ejecutar validación retrospectiva contra
       brotes de la zona piloto, **confirmados por la autoridad o, si no hay

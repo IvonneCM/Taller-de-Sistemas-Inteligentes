@@ -1008,3 +1008,15 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
   2448 ms a 1707 ms, sin errores. Detalle en `docs/medicion_zonas_riesgo_azure.md`.
 - **DILAN-3 cerrada:** «Humo - Azure» corrió solo tras el despliegue de la API y pasó.
 - **Queda:** DILAN-6 (tabla con 1, 5, 10 y 25 usuarios) no se hizo.
+
+---
+
+## Sesión 2026-12-17 — Prueba de carga de TASK-033 en Azure (Adriana)
+
+- 1, 5, 10 y 25 usuarios contra `GET /zonas/riesgo` en Azure (West US, 1 réplica,
+  datos de demostración), 60 s por nivel, 09:34-09:53 hora de Bolivia.
+- p95 < 2 s en todos los niveles que terminaron (1 433-1 690 ms). Con 25 usuarios
+  hubo respuestas cortadas (`IncompleteRead`, 0,3 % y 0,1 %), causa no determinada
+  (red del cliente o API); una corrida no terminó. **No fue sin errores.**
+- No mide 350 municipios, que es la condición de NFR-004; no se compara directo con
+  la medición local de octubre. Detalle en `docs/medicion_zonas_riesgo_azure.md`.

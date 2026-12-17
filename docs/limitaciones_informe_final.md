@@ -460,6 +460,12 @@ condiciones; no fija una capacidad universal ni describe el rendimiento actual
 de ningún servicio desplegado. Requiere repetirse cuando cambien infraestructura,
 volumen, geometrías o concurrencia.
 
+En Azure, el 17 de diciembre de 2026, con los datos de demostración (no 350
+municipios), una réplica y la red de por medio, el p95 quedó entre 1 433 ms y
+1 690 ms con 1 a 25 usuarios; con 25 usuarios hubo respuestas cortadas (0,3 % y
+0,1 %) de causa no determinada. No es comparable con la prueba local ni acredita
+NFR-004 para 350 municipios ([medición en Azure](../dengue-malaria-prediccion/docs/medicion_zonas_riesgo_azure.md)).
+
 ## D. Aspectos pendientes de validación final
 
 - Definir la plataforma y ejecutar el despliegue (§A.7), y luego repetir el flujo

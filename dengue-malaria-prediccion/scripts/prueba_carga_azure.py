@@ -9,6 +9,7 @@ Solo libreria estandar. La contrasena se pide por consola y no se guarda.
 
 import argparse
 import getpass
+import http.client
 import json
 import os
 import statistics
@@ -16,6 +17,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 API = "https://ca-gatobyte-api.gentleglacier-0cd54cf6.westus.azurecontainerapps.io"
@@ -47,12 +49,12 @@ def main() -> int:
     fin = time.perf_counter() + args.segundos
 
     def usuario(_):
-        tiempos, errores = [], 0
+        tiempos, errores = [], Counter()
         while time.perf_counter() < fin:
             try:
                 tiempos.append(pedir())
-            except OSError:
-                errores += 1
+            except (OSError, http.client.HTTPException) as e:
+                errores[type(e).__name__] += 1
                 time.sleep(0.5)
         return tiempos, errores
 
@@ -60,7 +62,10 @@ def main() -> int:
     with ThreadPoolExecutor(args.usuarios) as pool:
         partes = list(pool.map(usuario, range(args.usuarios)))
     tiempos = sorted(t for p in partes for t in p[0])
-    errores = sum(p[1] for p in partes)
+    por_tipo = sum((p[1] for p in partes), Counter())
+    errores = sum(por_tipo.values())
+    if por_tipo:
+        print("errores por tipo: " + ", ".join(f"{k}={v}" for k, v in por_tipo.most_common()))
     if not tiempos:
         print(f"Ninguna peticion respondio bien ({errores} errores).")
         return 1
