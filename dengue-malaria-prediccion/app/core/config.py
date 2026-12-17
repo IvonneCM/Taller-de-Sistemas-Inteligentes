@@ -8,7 +8,7 @@ faltan, la aplicacion falla al arrancar en vez de usar un secreto inventado.
 
 from functools import lru_cache
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Valor de ejemplo de .env.example; nunca debe llegar a produccion.
@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     LOGIN_MAX_INTENTOS_IP: int = 20
     LOGIN_VENTANA_SEGUNDOS: int = 900
     DB_POOL_TIMEOUT_SECONDS: int = 10
+    # Cuantos proxies agregan su IP a X-Forwarded-For antes de llegar a la API
+    # (1 = Container Apps o nginx solos). Se usa para el limite de login por IP.
+    PROXIES_DE_CONFIANZA: int = Field(1, ge=1)
 
     @field_validator("DATABASE_URL")
     @classmethod

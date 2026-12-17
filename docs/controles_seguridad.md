@@ -90,8 +90,8 @@ antes de consultar o serializar información restringida.
 
 - Almacenar únicamente `password_hash`; el modelo no tendrá una columna de
   contraseña en texto plano.
-- Usar la API de `passlib` con `bcrypt` o una alternativa acordada como
-  `argon2`.
+- Usar la librería `bcrypt` directamente (`app/core/security.py`) o una
+  alternativa acordada como `argon2`.
 - No enviar contraseñas por correo, logs ni parámetros de URL.
 - Permitir cambio y restablecimiento con tokens de un solo uso cuando esa
   función entre en alcance.

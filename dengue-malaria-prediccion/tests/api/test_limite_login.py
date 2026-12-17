@@ -133,3 +133,53 @@ def test_el_limite_se_puede_desactivar(client, usuario, monkeypatch):
 def test_el_estado_del_limite_es_el_de_la_instancia_global(client, usuario):
     _login(client, usuario.email, CLAVE_MALA)
     assert limite_login.segundos_de_espera(f"email:{usuario.email}", 1) > 0
+
+
+# --- La IP se toma de lo que agrega el proxy, no de lo que manda el cliente ---
+
+@pytest.fixture()
+def tras_proxy(client, monkeypatch):
+    """Login a traves del mismo middleware con el que arranca la imagen
+    (`--proxy-headers --forwarded-allow-ips='*'`), que se queda con la PRIMERA IP."""
+    from fastapi.testclient import TestClient
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    from app.core import config
+
+    monkeypatch.setenv("LOGIN_MAX_INTENTOS_IP", "3")
+    config.get_settings.cache_clear()
+    externo = TestClient(ProxyHeadersMiddleware(client.app, trusted_hosts="*"))
+    contador = iter(range(1000))
+
+    def intento(x_forwarded_for):
+        return externo.post(
+            "/auth/login",
+            data={"username": f"barrido{next(contador)}@prueba.local", "password": CLAVE_MALA},
+            headers={"X-Forwarded-For": x_forwarded_for},
+        ).status_code
+
+    yield intento
+    monkeypatch.undo()
+    config.get_settings.cache_clear()
+
+
+def test_inventar_la_primera_ip_no_evita_el_limite(tras_proxy):
+    for i in range(3):
+        assert tras_proxy(f"198.51.100.{i}, 203.0.113.9") == 401
+    assert tras_proxy("198.51.100.200, 203.0.113.9") == 429
+
+
+def test_clientes_con_distinta_ip_real_no_comparten_el_limite(tras_proxy):
+    for _ in range(3):
+        assert tras_proxy("198.51.100.1, 203.0.113.9") == 401
+    assert tras_proxy("198.51.100.1, 203.0.113.10") == 401
+
+
+def test_con_dos_proxies_se_toma_la_penultima(tras_proxy, monkeypatch):
+    from app.core import config
+
+    monkeypatch.setenv("PROXIES_DE_CONFIANZA", "2")
+    config.get_settings.cache_clear()
+    for i in range(3):
+        assert tras_proxy(f"198.51.100.{i}, 203.0.113.9, 10.0.0.{i}") == 401
+    assert tras_proxy("198.51.100.200, 203.0.113.9, 10.0.0.200") == 429

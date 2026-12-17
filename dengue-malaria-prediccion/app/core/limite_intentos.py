@@ -10,8 +10,9 @@ Limites conocidos (documentados en docs/revision_seguridad.md):
 - Bloquear por correo permite que alguien impida a un usuario entrar durante la
   ventana enviando contrasenas falsas. Se acepta porque la ventana es corta y el
   caso contrario (probar claves sin freno) es peor para un sistema de salud.
-- La IP sale de `request.client`; detras del proxy de Render uvicorn la toma de
-  `X-Forwarded-For` (`--proxy-headers`).
+- La IP sale del final de `X-Forwarded-For` (ver `app/core/ip_cliente.py`), asi
+  que depende de que delante haya un proxy que la agregue y de que
+  `PROXIES_DE_CONFIANZA` diga cuantos son.
 """
 
 from __future__ import annotations

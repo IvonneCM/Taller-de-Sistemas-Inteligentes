@@ -903,6 +903,17 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — Límite de login por IP y passlib (TASK-035, NFR-005)
+
+- **Hecho:** la IP del límite de login se toma contando desde el final de `X-Forwarded-For`
+  (`app/core/ip_cliente.py`, `PROXIES_DE_CONFIANZA`, por defecto 1); nginx agrega la cabecera.
+  `security.py` obtiene la `SECRET_KEY` de `get_settings()`. Se quitó passlib y se fijó
+  `bcrypt==5.0.0`, que antes entraba como extra de passlib.
+- **Pendiente, con Azure:** comprobar cuántos proxies hay delante de la API. Si hay más de uno y
+  `PROXIES_DE_CONFIANZA` sigue en 1, todos los usuarios comparten IP y 20 fallos bloquean a todos.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
