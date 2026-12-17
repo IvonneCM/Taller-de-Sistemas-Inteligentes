@@ -1,75 +1,156 @@
 # Revisión de seguridad y cumplimiento (TASK-035)
 
-Checklist con evidencia técnica **reproducible**. La TASK-035 pide que el equipo lo firme antes de la presentación: este documento deja listo todo lo verificable hoy y señala con honestidad lo que **no** se pudo verificar. No es una auditoría de seguridad profesional.
+Checklist con evidencia técnica **reproducible**. La TASK-035 pide que el equipo lo firme antes de la presentación. Este documento deja registrado lo que se pudo verificar y señala con honestidad lo que **no cumple** o depende del despliegue en Azure. No es una auditoría de seguridad profesional.
 
-**Fecha de la revisión:** 2026-10-26 · **Versión revisada:** rama `dilan` · **Cómo repetirla:**
+**Fecha de la revisión:** 2026-12-16 · **Versión revisada:** rama `adriii`, commit `520a1e8` (merge de `origin/ivonne2`; incluye la actualización de `vite` descrita abajo) · **Último CI:** commit `75046df`, 541 pruebas de backend y 217 de interfaz · **Herramientas:** gitleaks 8.30.1, pip-audit 2.10.1, npm audit (npm 10.9.9).
+
+La revisión anterior (2026-10-26, despliegue en Render) se conserva en el [anexo](#anexo-revisión-anterior-2026-10-26-render).
+
+## 1. Cómo repetirla
 
 ```bash
-python -m app.core.revision_seguridad                              # sale con código 1 si hay alguna falla
-python -m app.core.revision_seguridad --url https://<despliegue>   # además comprueba HTTPS
-pip-audit -r requirements-api.txt --no-deps --disable-pip          # dependencias de Python
-cd frontend && npm audit                                           # dependencias de la interfaz
+git fetch --all
+# Secretos: archivos actuales y todo el historial de todas las ramas (locales y remotas).
+# El reporte se guarda FUERA del repositorio; --redact evita imprimir los valores.
+gitleaks git --log-opts="--all" --redact -f json -r <carpeta-fuera-del-repo>/historial.json .
+gitleaks git --log-opts="--all -m" --redact -f json -r <carpeta-fuera-del-repo>/historial_merges.json .
+gitleaks dir --redact -f json -r <carpeta-fuera-del-repo>/archivos.json .
+
+# Dependencias (desde dengue-malaria-prediccion/)
+pip-audit -r requirements-api.txt
+pip-audit -r requirements-ml.txt
+cd frontend && npm audit
 ```
 
-## 1. Lo que pide la tarea
+## 2. Búsqueda de secretos (gitleaks 8.30.1)
 
-| Pedido | Estado | Evidencia |
+- **Alcance:** 197 commits de todas las ramas locales y remotas (`origin` y `dagshub`), 127 commits normales y 70 merges. Se hizo una segunda pasada con `-m` para incluir el contenido de los merges y solo repitió, en los commits de merge, los mismos cinco sitios de la tabla. También se revisaron los archivos actuales del directorio. No apareció ningún secreto nuevo respecto de la revisión anterior.
+- **Resultado:** **ningún secreto real versionado**. Nunca se versionó un archivo `.env` real; en el historial solo aparecen `dengue-malaria-prediccion/.env.example` y `dengue-malaria-prediccion/frontend/.env.example`. Tampoco aparecen archivos `*.pem`, `*.key`, `config.local`, `.netrc` ni `.npmrc`.
+- **DVC/DagsHub:** `.dvc/config` solo contiene la URL del remoto y el `endpointurl`. Las credenciales viven en `.dvc/config.local`, que está ignorado por `.dvc/.gitignore:1` y nunca aparece en el historial. Las URL de los remotos de git no llevan credenciales.
+- **MLflow/DagsHub:** ningún archivo versionado contiene `MLFLOW_TRACKING_PASSWORD` ni `DAGSHUB_TOKEN`.
+
+Hallazgos de gitleaks. No se muestra ningún valor.
+
+| Tipo | Archivo:línea | Commit | Clasificación |
+|---|---|---|---|
+| generic-api-key | `docs/guia_ejecucion_desde_cero.md:41` | `a0eef610`, `2cdbb06a` | **Ejemplo**: texto de relleno ("cambiar…") en la guía. |
+| generic-api-key | `dengue-malaria-prediccion/tests/prevencion/test_integracion_prevencion.py:31` | `4df05b17` | **Ejemplo**: clave de prueba del test de integración. |
+| aws-access-token | `dengue-malaria-prediccion/tests/test_revision_seguridad.py:140` | `fcd0b52d` | **Dudoso, probablemente ficticio**: dato de prueba del detector de secretos. Tiene forma de clave AWS, no lleva "EXAMPLE" y está pendiente de confirmar con su autor. |
+| generic-api-key | `dengue-malaria-prediccion/tests/test_revision_seguridad.py:142` | `fcd0b52d` | **Dudoso, probablemente ficticio**: mismo caso. |
+| generic-api-key | `graphify-out/cache/stat-index.json:1` | `5047cea3` | **Falso positivo**: hash de contenido del índice. |
+
+En el directorio de trabajo gitleaks también marca claves de prueba dentro de librerías de terceros del entorno virtual. Ese entorno está ignorado por git, así que son falsos positivos. Las credenciales locales de DagsHub en `.dvc/config.local` son reales, pero no están versionadas.
+
+## 3. Dependencias
+
+| Herramienta | Alcance | Resultado |
 |---|---|---|
-| Ausencia de datos personales de pacientes (REQ-020) | **OK** | Control automático: 69 columnas de la base revisadas, solo `usuarios.email` (personal que opera el sistema). Los conectores rechazan columnas con datos personales (`app/etl/conectores/epidemiologia.py`) y toda la información es un conteo agregado por municipio. |
-| HTTPS en el despliegue (NFR-005) | **OK** (verificado el 2026-10-26 en Render, ya con la corrección: HTTPS con certificado válido y `Strict-Transport-Security`) | `python -m app.core.revision_seguridad --url https://taller-de-sistemas-inteligentes.onrender.com`: HTTPS con certificado válido y `Strict-Transport-Security` implementado, conforme al hallazgo H-9 y a la comprobación remota del 2026-10-26. Además `/docs`, `/redoc` y `/openapi.json` responden 404 en el despliegue (no se publican en producción). Conviene repetir el control cuando cambie el dominio. |
-| Ninguna alerta sin justificación en la base (REQ-005) | **OK** | Control automático sobre el sistema en Docker: 2 alertas, las dos con justificación y variables explicativas. Triple barrera: restricción `CHECK` en la base, `evaluacion_alertas` y filtro de `GET /alertas`. |
-| Checklist firmado por el equipo | **Pendiente** | Ver la sección 5. |
+| npm audit | `frontend/` | Había 1 aviso **crítico**: `vite 8.3.5`, GHSA-p4f5-76q4-ffq7, ejecución remota de código en el servidor de desarrollo expuesto a la red; afecta a `>=8.3.0 <8.3.7` y solo a dependencias de desarrollo. Se subió a **`vite 8.3.7`**, la mínima 8.x corregida, sin `npm audit fix --force`. Tras el cambio: **0 vulnerabilidades**; `npm test` y `npm run build` correctos; el último CI (commit `75046df`) registra 217 pruebas de interfaz y 541 de backend. |
+| pip-audit 2.10.1 | `requirements-api.txt` | Sin vulnerabilidades conocidas. |
+| pip-audit 2.10.1 | `requirements-ml.txt` | Sin vulnerabilidades conocidas. |
 
-## 2. Otros controles verificados
+**Observación:** `passlib` ya no está: se quitó de `requirements-api.txt` y ningún `.py` la importa. `bcrypt==5.0.0` queda fijado en `dengue-malaria-prediccion/requirements-api.txt:17`.
 
-| Control | Estado | Evidencia |
-|---|---|---|
-| Contraseñas con hash bcrypt (NFR-005) | OK | 5 de 5 usuarios con hash bcrypt válido; el modelo rechaza una contraseña en texto plano; `tests/test_revision_seguridad.py` prueba que se detecta una en texto plano. |
-| Sin secretos en el repositorio (NFR-005) | OK | 471 archivos versionados revisados con una búsqueda heurística (claves privadas, claves de AWS, URL de base con clave real, `SECRET_KEY` real, archivos `.env`). El `.env` real está ignorado por git. |
-| `SECRET_KEY` sin valor por defecto y robusta | OK | `app/core/config.py` no tiene valor por defecto; con `ENVIRONMENT=production` rechaza una clave débil. |
-| Predicciones inmutables (NFR-009) | OK, con matiz | Ningún código actualiza ni borra predicciones. La inmutabilidad es **de aplicación**: la base no la impone (no hay un trigger). |
-| Control de acceso por rol (REQ-007, REQ-019) | OK | `tests/api/` (test_auth, test_rbac, test_acceso_endpoints) y la prueba extremo a extremo por rol: la vista resumida no recibe los campos técnicos; el servidor, no la interfaz, decide. |
-| Registros sin datos sensibles | OK | `tests/test_observabilidad.py`: los logs no contienen contraseñas, correos ni cadenas de consulta. |
-| Errores sin trazas ni lo enviado por la persona | OK | Los 500 son genéricos y los 422 no devuelven `input` (TASK-040). |
-| Documentación de la API en producción | OK (nuevo) | Con `ENVIRONMENT=production` no se publican `/docs`, `/redoc` ni `/openapi.json`; probado en `tests/test_revision_seguridad.py`. |
-| CORS | OK | No está habilitado: la interfaz llama a `/api` en el mismo origen (nginx). |
-| Dependencias de la interfaz | OK | `npm audit`: 0 vulnerabilidades (producción y herramientas de prueba). |
+## 4. Checklist
 
-## 3. Hallazgos y su resolución
+Estados: **CUMPLE**, **NO CUMPLE** o **PENDIENTE DE AZURE** (depende de la configuración del despliegue y no se puede verificar desde el repositorio).
 
-Todos los hallazgos con solución técnica se corrigieron el 2026-10-26 (rama `dilan`). Los que quedan se **aceptan por escrito**, con su motivo. Las correcciones llegan a la API desplegada cuando Render redespliega desde `main`.
+| # | Control | Estado | Evidencia |
+|---|---|---|---|
+| 1 | Sin secretos reales en archivos ni historial | CUMPLE | Sección 2 (gitleaks). |
+| 2 | `.env` real nunca versionado | CUMPLE | `git log --all`: solo `.env.example`. |
+| 3 | Credenciales de DVC/DagsHub fuera de git | CUMPLE | `.dvc/.gitignore:1`, `.dvc/config`. |
+| 4 | `.gitignore` cubre `.env`, claves y entornos virtuales | CUMPLE | `.gitignore:13-15`, `dengue-malaria-prediccion/.gitignore:11-13`, `dengue-malaria-prediccion/frontend/.gitignore:3-4`. |
+| 5 | `.env.example` solo con marcadores | CUMPLE | `dengue-malaria-prediccion/.env.example:6,10,15,36`. |
+| 6 | docker-compose sin secretos y con variables obligatorias | CUMPLE | `dengue-malaria-prediccion/docker-compose.yml:16,29-31`. |
+| 7 | docker-compose: Postgres local publicado solo en `127.0.0.1` | NO CUMPLE (baja) | `dengue-malaria-prediccion/docker-compose.yml:33` publica `5433` en todas las interfaces. |
+| 8 | Dockerfile sin secretos y con usuario sin privilegios | CUMPLE | `dengue-malaria-prediccion/Dockerfile:18,37`, `dengue-malaria-prediccion/.dockerignore:3`. |
+| 9 | `X-Forwarded-For`: la API no se fía del valor que escribe el cliente | CUMPLE (en el código) | El `CMD` conserva `--forwarded-allow-ips='*'` (`dengue-malaria-prediccion/Dockerfile:46`), pero la IP del login ya no sale de `request.client`: `dengue-malaria-prediccion/app/core/ip_cliente.py:12-20` toma la entrada contada desde el final de la cabecera (la que agrega el proxy) y `dengue-malaria-prediccion/app/api/routes/auth.py:101` la usa. nginx agrega esa IP (`dengue-malaria-prediccion/frontend/nginx.conf:29`). Falta verificar en Azure que `PROXIES_DE_CONFIANZA` (`dengue-malaria-prediccion/app/core/config.py:42`, por defecto 1) coincida con los proxies reales. Ver H-8. |
+| 10 | Workflows con permisos mínimos | CUMPLE | `.github/workflows/ci.yml:12-13`, `.github/workflows/frontend-swa.yml:8-9`, `.github/workflows/prediccion_semanal.yml:19-20` (`contents: read`). |
+| 11 | Workflows: secretos solo vía `secrets.*` | CUMPLE | `.github/workflows/frontend-swa.yml:76`, `.github/workflows/prediccion_semanal.yml:34-35`. Las claves de `.github/workflows/ci.yml:27,38` son de prueba en un contenedor efímero. |
+| 12 | Workflows: acciones fijadas por SHA | NO CUMPLE (baja) | Se fijan por etiqueta (`actions/checkout@v4`, `Azure/static-web-apps-deploy@v1`, …). |
+| 13 | Sin contraseñas por defecto ni de demostración en producción | CUMPLE | `dengue-malaria-prediccion/app/etl/seed_usuarios.py:47-49` se niega a correr con `ENVIRONMENT=production`; `:72` exige 8 caracteres o más; no hay valor por defecto. |
+| 14 | Clave JWT obligatoria, de 32 caracteres o más en producción y distinta del ejemplo | CUMPLE | `dengue-malaria-prediccion/app/core/config.py:54` normaliza `ENVIRONMENT` con `.strip().lower()` antes de comparar, y `dengue-malaria-prediccion/app/core/security.py:39-40` obtiene la clave de `get_settings()`. Pruebas en `dengue-malaria-prediccion/tests/test_security_secreto.py:18-39`: `production`, `Production`, `PRODUCTION` y ` production ` rechazan una clave corta; `Production` y `PRODUCTION` aceptan una de 48 caracteres. Resultado: 10 de 10 pasan. |
+| 15 | Expiración del JWT, algoritmo fijo y rotación del refresh | CUMPLE | Access de 30 min y refresh de 7 días (`dengue-malaria-prediccion/app/core/config.py:26-27`); `exp` obligatorio (`dengue-malaria-prediccion/app/core/security.py:143`); solo HS256 (`:48-54`); refresh rotado y revocable (`dengue-malaria-prediccion/app/api/routes/auth.py:166`). |
+| 16 | Sin modo debug | CUMPLE | No hay `debug=True`; `--reload` solo aparece en la configuración de VS Code para desarrollo. |
+| 17 | `/docs`, `/redoc` y `/openapi.json` apagados en producción (código) | CUMPLE | `dengue-malaria-prediccion/app/main.py:17-24`. |
+| 18 | `/docs` apagado en producción (configuración) | PENDIENTE DE AZURE | Requiere `ENVIRONMENT=production` en la API y comprobar que `/docs` responde 404. |
+| 19 | CORS con lista explícita, sin `*` y sin credenciales | CUMPLE | `dengue-malaria-prediccion/app/core/cors.py:15-16,23-28`. |
+| 20 | CORS: `CORS_ORIGINS` con solo el dominio de la interfaz | PENDIENTE DE AZURE | Valor configurado en el servicio de la API. |
+| 21 | Límite de intentos en el login | CUMPLE (en el código) | Límite por correo y por IP (`dengue-malaria-prediccion/app/api/routes/auth.py:101-127`, `dengue-malaria-prediccion/app/core/limite_intentos.py`). Pruebas con IP falsa en `dengue-malaria-prediccion/tests/api/test_limite_login.py:166-185`: inventar la primera IP no evita el límite (429), clientes con distinta IP real no comparten el límite y con dos proxies se toma la penúltima. Dos límites siguen fuera del código: réplicas (control 22) y número de proxies en Azure (control 9). Las pruebas necesitan Postgres y no se corrieron en esta revisión; constan en el CI. |
+| 22 | Límite de intentos con varias réplicas | PENDIENTE DE AZURE | El contador vive en memoria (`dengue-malaria-prediccion/app/core/limite_intentos.py:8-9`). Hace falta 1 réplica o un almacén compartido. |
+| 23 | Sin URL `http://` fuera de localhost | CUMPLE | Solo aparecen `localhost` y `api:8000` (red interna de compose). `.github/workflows/frontend-swa.yml:39-41` exige `https://`. |
+| 24 | Cabeceras de seguridad y CSP | CUMPLE | `dengue-malaria-prediccion/app/core/cabeceras_seguridad.py`, `dengue-malaria-prediccion/frontend/nginx.conf:17-22`, `dengue-malaria-prediccion/frontend/public/staticwebapp.config.json`. |
+| 25 | npm audit sin avisos graves ni críticos | CUMPLE | Tras subir `vite` a 8.3.7 (`dengue-malaria-prediccion/frontend/package.json:25`): 0 vulnerabilidades. |
+| 26 | pip-audit sin avisos | CUMPLE | `requirements-api.txt` y `requirements-ml.txt`: sin vulnerabilidades conocidas. |
+| 27 | Postgres sin acceso abierto a internet | PENDIENTE DE AZURE | Reglas de red o firewall del servidor de base de datos. |
+| 28 | HTTPS en la API y la interfaz, con redirección desde HTTP | PENDIENTE DE AZURE | Verificar certificado y redirección 301 en los dominios de Azure. |
+| 29 | Permisos mínimos (identidades, roles y usuario de base de datos) | PENDIENTE DE AZURE | Roles de Azure y permisos del usuario de la aplicación en Postgres. |
 
-| # | Hallazgo | Gravedad | Estado | Qué se hizo / por qué se acepta |
+## 5. Hallazgos abiertos
+
+| # | Hallazgo | Gravedad | Responsable | Estado |
 |---|---|---|---|---|
-| H-1 | `python-multipart 0.0.9`: 10 avisos (DoS al leer formularios) en el login público. | Media | **Resuelto** | Subido a `0.0.31` y `starlette 1.10.0` (el aviso de DoS en formularios también estaba en Starlette). `requirements-api.txt`. |
-| H-2 | `python-jose 3.3.0`: 4 avisos, 2 sin versión corregida. | Baja hoy; media a futuro | **Resuelto** | Se migró a **PyJWT 2.15.1** (`app/core/security.py`): desaparece la dependencia con avisos sin corrección. Mismo comportamiento: solo HS256, firma, expiración, emisor y tipo de token; las pruebas de tokens manipulados y de algoritmo distinto siguen en verde. |
-| H-3 | Sin límite de intentos de login. | Media | **Resuelto** | `app/core/limite_intentos.py`: 5 intentos fallidos por correo y 20 por IP en 15 minutos; después, `429` con `Retry-After`, sin comparar la contraseña. Un login correcto borra el contador del correo. Configurable (`LOGIN_MAX_INTENTOS_EMAIL`, `LOGIN_MAX_INTENTOS_IP`, `LOGIN_VENTANA_SEGUNDOS`; `0` lo desactiva). 12 pruebas en `tests/api/test_limite_login.py`. **Límites conocidos:** el contador vive en la memoria de una instancia (con varias instancias o tras un reinicio cada una cuenta aparte), y bloquear por correo permite que alguien impida entrar a un usuario durante 15 minutos; se acepta porque lo contrario (probar claves sin freno) es peor. |
-| H-4 | nginx sin cabeceras de seguridad. | Baja | **Resuelto** | `frontend/nginx.conf`: `Content-Security-Policy` (solo este origen y las teselas de OpenStreetMap), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `server_tokens off`. Verificado en el navegador: el mapa y el login funcionan sin violaciones de la política. La API añade las suyas (`app/core/cabeceras_seguridad.py`, 5 pruebas). La redirección a HTTPS la hace Render, no nginx. |
-| H-5 | El refresh token vive en `sessionStorage` (riesgo M-11). | Baja | **Aceptado** | Mitigado por la CSP nueva (`script-src 'self'`, que dificulta un XSS), el access token solo en memoria y los refresh revocables en el servidor. La alternativa (cookie `HttpOnly`) exige rediseñar el login y queda para después del MVP. |
-| H-6 | Predicciones y alertas no son inmutables en la base, solo en el código. | Baja | **Aceptado** | NFR-009 pide inmutabilidad de aplicación. Un trigger que bloquee `UPDATE` y `DELETE` impediría también la limpieza de las pruebas y de la carga de demostración; el control automático verifica que ningún código las modifique. |
-| H-7 | Imágenes de Docker sin escanear. | Baja | **Resuelto** | Se escanearon con Trivy (graves y críticas con corrección disponible). `api` y `ml`: 0. `web` (nginx 1.27): 60 (58 graves, 2 críticas) en paquetes del sistema; se pasó a `nginx:1.30-alpine` con `apk upgrade` y quedó en 0. Las 3 imágenes: **0 graves o críticas**. Repetir con `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy image --severity HIGH,CRITICAL --ignore-unfixed <imagen>`. |
-| H-8 | `--forwarded-allow-ips='*'` en el `CMD`. | Baja | **Aceptado** | Render no publica un rango fijo de IP de su proxy. Consecuencia: quien alcance la API directamente podría falsear `X-Forwarded-For` y evadir el límite **por IP**; el límite **por correo** no depende de eso y sigue frenando la adivinación de una cuenta. |
-| H-9 | Sin `Strict-Transport-Security`. | Baja | **Resuelto y verificado en Render** | La API la envía con `ENVIRONMENT=production` (también `Content-Security-Policy` cerrada). Verificado el 2026-10-26 tras el redespliegue: `python -m app.core.revision_seguridad --url https://taller-de-sistemas-inteligentes.onrender.com` → **7 controles OK, 0 avisos**; el sexto intento fallido de login responde 429; `/docs` responde 404. |
+| H-8 | `--forwarded-allow-ips='*'` en el `CMD` (`dengue-malaria-prediccion/Dockerfile:46`) hacía que uvicorn usara el **primer** valor de `X-Forwarded-For`, que escribe el cliente, y permitía evadir el límite de login por IP. | Media | Ivonne | **Resuelto en el código**: la API cuenta desde el final de la cabecera (`dengue-malaria-prediccion/app/core/ip_cliente.py:12-20`, `dengue-malaria-prediccion/app/api/routes/auth.py:101`), nginx envía la cabecera (`dengue-malaria-prediccion/frontend/nginx.conf:29`) y hay pruebas con IP falsa (`dengue-malaria-prediccion/tests/api/test_limite_login.py:166-185`). **Pendiente de Azure:** comprobar cuántos proxies hay delante de la API y ajustar `PROXIES_DE_CONFIANZA`; con más de uno y el valor 1, todos los usuarios comparten IP y 20 fallos bloquean a todos. |
+| H-10 | Límite de intentos en memoria: con varias réplicas, cada una cuenta por separado. | Media | Ignacio | **Pendiente de Azure**. |
+| H-11 | Datos de prueba con forma de clave AWS y de `SECRET_KEY` (`dengue-malaria-prediccion/tests/test_revision_seguridad.py:140,142`) que disparan gitleaks. | Baja | Ivonne | **Abierto**: confirmar con el autor que son inventados y reemplazarlos por valores claramente ficticios. |
+| H-12 | Postgres local publicado en todas las interfaces (`dengue-malaria-prediccion/docker-compose.yml:33`). | Baja | Ignacio | **Abierto**. |
+| H-13 | Acciones de GitHub fijadas por etiqueta y no por SHA. | Baja | Ignacio | **Abierto**. |
+| H-14 | Comentarios del código que todavía nombran Render (`dengue-malaria-prediccion/app/core/cabeceras_seguridad.py:4`, `dengue-malaria-prediccion/app/core/limite_intentos.py:8,13`). | Baja | Ivonne | **Abierto**. |
+| H-15 | La regla de 32 caracteres de `SECRET_KEY` no se aplicaba con `ENVIRONMENT=Production` (mayúscula) y la API arrancaba con una clave corta. | Media | Ivonne | **Resuelto**: `dengue-malaria-prediccion/app/core/config.py:54` normaliza con `.strip().lower()`; pruebas en `dengue-malaria-prediccion/tests/test_security_secreto.py:26-39`. También se quitó `passlib`, se fijó `bcrypt==5.0.0` y `security.py` usa `get_settings()`. |
+| H-16 | `vite 8.3.5` con un aviso crítico (solo en desarrollo). | Media | Adriana | **Resuelto**: `vite 8.3.7`. |
 
-**Hallazgo corregido durante esta revisión:** el límite de tiempo por consulta (TASK-040) se pasaba como parámetro de arranque de la conexión y el pooler de Neon lo rechaza ("unsupported startup parameter"), por lo que la API desplegada devolvía 503 en `/health/ready` y no podía consultar la base. Ahora se aplica con `SET LOCAL` por transacción; verificado contra Neon y en el despliegue (`scripts/smoke_test.py`: 8 de 8).
+## 6. Límites de esta revisión
 
-**Dependencias tras las correcciones:** `pip-audit -r requirements-api.txt`: sin vulnerabilidades conocidas; `npm audit`: 0. Para llegar ahí hubo que subir `fastapi` de 0.115.0 a 0.162.0 (con Starlette 1.10.0): la suite completa pasó (456 pruebas de backend); el único ajuste fue una prueba que recorría `app.routes` y ahora debe tolerar el enrutador agrupado de FastAPI.
-
-## 4. Límites de esta revisión
-
-- La búsqueda de secretos es heurística: no reemplaza a una herramienta dedicada ni revisa el historial de git.
 - No se hicieron pruebas de penetración ni de carga.
-- El Dockerfile corre como usuario sin privilegios (`appuser`), pero no se revisó el resto de la configuración del contenedor.
-- Las correcciones se verificaron en local, en Docker y **en el despliegue de Render** (control `--url`, prueba de humo, límite de login y documentación oculta, el 2026-10-26).
+- No se revisó la configuración real de Azure (red, HTTPS, variables, réplicas, roles); esos controles figuran como PENDIENTE DE AZURE.
+- No se escanearon imágenes de Docker en esta revisión.
+- gitleaks detecta patrones conocidos: un secreto con un formato inusual podría no detectarse.
 
-## 5. Firma del equipo
+## 7. Firma del equipo
 
-Debe firmarse después de resolver (o aceptar por escrito) los hallazgos de la sección 3.
+Solo firma quien haya leído la revisión completa. Firmar no significa que todo cumpla: la firma A deja constancia de lo que sigue abierto. Todas las firmas están en blanco.
+
+### Firma A: código y repositorio
+
+Cubre las secciones 2 a 6 salvo los controles PENDIENTE DE AZURE. Al firmar se deja constancia de que siguen **abiertos** los hallazgos H-11, H-12, H-13 y H-14, y de que H-10 depende de Azure. H-8 está resuelto en el código, con la comprobación de `PROXIES_DE_CONFIANZA` pendiente de Azure; H-15 y H-16 están resueltos.
 
 | Integrante | Revisó | Fecha | Firma |
 |---|---|---|---|
-| Ignacio Retamozo Torrez | Despliegue: HTTPS, cabeceras de seguridad y documentación de la API oculta en Render; configuración de Docker, nginx, workflows y ausencia de secretos en el repositorio. No verifiqué el panel de Render/Neon ni los secretos de GitHub Actions | 2026-10-26 | Ignacio Retamozo Torrez |
-| Tania Pérez | Datos sin información de pacientes (REQ-020: solo conteos por municipio y semana; `validar_sin_pii` en los conectores), procedencia y licencias de las fuentes (Ministerio de Salud, SENAMHI, NASA POWER, OpenStreetMap ODbL) y la carga de boletines en PDF (solo epidemiólogo y admin, máximo 20 MB, verificación de que sea un PDF, rechazo completo si la tabla no cuadra); `pip-audit` sin vulnerabilidades tras agregar `pdfplumber` | 2026-10-26 | Tania Pérez |
-| Ivonne Colque | autenticación JWT, dependencias RBAC, hash de contraseñas con bcrypt, validación del modelo baseline | 2026-10-26 | Ivonne Colque |
-| Adriana Rocha Vedia | Revisión documental de privacidad, HTTPS, alertas y riesgos de seguridad aceptados | 26/10/2026 | Adriana Rocha Vedia |
-| Dilan Mamani Pamuri | Controles automáticos, hallazgos H-1 a H-9 (resueltos o aceptados) y verificación en Render | 2026-10-26 | Dilan Mamani Pamuri |
+| Ignacio Retamozo Torrez | | | |
+| Tania Pérez | | | |
+| Ivonne Colque | | | |
+| Adriana Rocha Vedia | Sí | 2026-12-16 | Adriana Rocha Vedia |
+| Dilan Mamani Pamuri | | | |
+
+### Firma B: despliegue en Azure
+
+Solo se firma cuando se verifiquen los controles PENDIENTE DE AZURE (18, 20, 22, 27, 28 y 29), se cierre H-10 y se compruebe `PROXIES_DE_CONFIANZA` (H-8, control 9).
+
+| Integrante | Revisó | Fecha | Firma |
+|---|---|---|---|
+| Ignacio Retamozo Torrez | | | |
+| Tania Pérez | | | |
+| Ivonne Colque | | | |
+| Adriana Rocha Vedia | | | |
+| Dilan Mamani Pamuri | | | |
+
+---
+
+## Anexo: revisión anterior (2026-10-26, Render)
+
+Se conserva como registro histórico. Describe el despliegue en Render/Neon, que ya no es el destino previsto. Sus firmas corresponden a esa revisión y no a la actual.
+
+| # | Hallazgo | Gravedad | Estado en esa fecha |
+|---|---|---|---|
+| H-1 | `python-multipart 0.0.9`: DoS al leer formularios. | Media | Resuelto (`0.0.31`, `starlette 1.10.0`). |
+| H-2 | `python-jose 3.3.0` con avisos sin corrección. | Baja | Resuelto (migración a PyJWT 2.15.1). |
+| H-3 | Sin límite de intentos de login. | Media | Resuelto (`app/core/limite_intentos.py`: 5 por correo y 20 por IP en 15 min, respuesta 429). |
+| H-4 | nginx sin cabeceras de seguridad. | Baja | Resuelto (`frontend/nginx.conf`). |
+| H-5 | Refresh token en `sessionStorage`. | Baja | Aceptado (mitigado por la CSP, el access token solo en memoria y los refresh revocables). |
+| H-6 | Predicciones y alertas inmutables solo en el código. | Baja | Aceptado (NFR-009 pide inmutabilidad de aplicación). |
+| H-7 | Imágenes de Docker sin escanear. | Baja | Resuelto (Trivy: 0 graves o críticas tras pasar a `nginx:1.30-alpine`). |
+| H-8 | `--forwarded-allow-ips='*'`. | Baja | Aceptado para Render. Reabierto en la revisión de 2026-12-16 y **resuelto en el código** (ver sección 5). |
+| H-9 | Sin `Strict-Transport-Security`. | Baja | Resuelto y verificado en Render. |
+
+Firmas de esa revisión (2026-10-26): Ignacio Retamozo Torrez, Tania Pérez, Ivonne Colque, Adriana Rocha Vedia y Dilan Mamani Pamuri.

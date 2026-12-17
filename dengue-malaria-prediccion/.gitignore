@@ -33,3 +33,6 @@ data/*.csv
 # Cobertura de tests
 .coverage
 htmlcov/
+
+# Reportes de scripts/verificar_pruebas.py (TASK-032)
+reportes/

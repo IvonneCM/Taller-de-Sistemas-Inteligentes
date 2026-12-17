@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.ip_cliente import ip_cliente
 from app.core.limite_intentos import limite_login
 from app.core.security import (
     TokenError,
@@ -97,7 +98,7 @@ def login(
     limite_login.configurar(ajustes.LOGIN_VENTANA_SEGUNDOS)
     email = form_data.username.strip()
     clave_email = f"email:{email.lower()}"
-    clave_ip = f"ip:{request.client.host if request.client else 'desconocida'}"
+    clave_ip = f"ip:{ip_cliente(request, ajustes.PROXIES_DE_CONFIANZA)}"
 
     espera = max(
         _bloqueado(clave_email, ajustes.LOGIN_MAX_INTENTOS_EMAIL),

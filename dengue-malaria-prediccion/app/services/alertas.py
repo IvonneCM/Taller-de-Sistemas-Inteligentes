@@ -17,6 +17,16 @@ from app.services.predicciones import _vigentes
 LIMITE_POR_DEFECTO = 100
 LIMITE_MAXIMO = 500
 
+# Asi introduce los factores `construir_justificacion` (TASK-015): nombres y pesos SHAP.
+_INICIO_FACTORES = ("Factores determinantes:", "Factores explicativos determinantes del modelo:")
+
+
+def justificacion_resumida(texto: str) -> str:
+    """Justificacion sin los factores SHAP, para roles sin detalle tecnico (REQ-007)."""
+    for marca in _INICIO_FACTORES:
+        texto = texto.split(marca, 1)[0]
+    return texto.strip() or "La probabilidad estimada supera el umbral de alerta configurado."
+
 
 def listar_alertas(
     db: Session,
@@ -28,6 +38,7 @@ def listar_alertas(
     limite: int = LIMITE_POR_DEFECTO,
     desplazamiento: int = 0,
     solo_vigentes: bool = False,
+    detalle_completo: bool = False,
 ) -> list[dict]:
     """Alertas mas recientes primero, filtradas por zona, enfermedad y fecha
     de emision (fecha UTC)."""
@@ -89,8 +100,8 @@ def listar_alertas(
             "umbral_aplicado": a.umbral_aplicado,
             "fecha_emision": a.fecha_emision,
             "fecha_estimada_riesgo": p.fecha_estimada_riesgo,
-            "justificacion": a.justificacion,
-            "variables_explicativas": p.variables_explicativas,
+            "justificacion": a.justificacion if detalle_completo else justificacion_resumida(a.justificacion),
+            "variables_explicativas": p.variables_explicativas if detalle_completo else [],
         }
         for a, p, m, enfermedad in db.execute(stmt).all()
     ]

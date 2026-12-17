@@ -41,17 +41,18 @@ const RIESGO = [
   { ...zona(1, "GUAYARAMERIN", "BENI"), enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "medio", probabilidad_pct: 44.39, nivel_confianza: "alto", fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16" },
   { ...zona(2, "IXIAMAS", "LA PAZ"), enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "bajo", probabilidad_pct: 15.46, nivel_confianza: "alto", fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16" },
 ];
-const prediccion = (vista) => ({
+const VARIABLES = [
+  { variable: "precipitacion_total_mm_lag2", peso: 0.4 },
+  { variable: "temperatura_media_media_movil_4sem", peso: -0.29 },
+];
+const prediccion = (vista, variables = VARIABLES) => ({
   vista, municipio_id: 1, municipio: "GUAYARAMERIN", departamento_id: 1, departamento: "BENI",
   predicciones: [{
     enfermedad_id: 1, enfermedad: "dengue", nivel_riesgo: "medio", probabilidad_pct: 44.39, nivel_confianza: "alto",
     fecha_generacion: "2026-10-26T12:00:00Z", fecha_estimada_riesgo: "2026-11-16",
     ...(vista === "completa" ? {
       prediccion_id: 5, modelo_id: 1, modelo_nombre: "xgboost_baseline_dengue_t3", modelo_version: "v1",
-      variables_explicativas: [
-        { variable: "precipitacion_total_mm_lag2", peso: 0.4 },
-        { variable: "temperatura_media_media_movil_4sem", peso: -0.29 },
-      ],
+      variables_explicativas: variables,
     } : {}),
   }],
 });
@@ -98,7 +99,7 @@ async function montarEnMapa() {
   await userEvent.click(await screen.findByRole("tab", { name: "Mapa" }));
 }
 
-function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = RANKING, riesgo = RIESGO } = {}) {
+function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = RANKING, riesgo = RIESGO, variables = VARIABLES } = {}) {
   restaurarSesion.mockResolvedValue({ id: 1, rol });
   pedir.mockImplementation(async (ruta) => {
     if (fallo && ruta === fallo.ruta) throw fallo.error;
@@ -108,7 +109,7 @@ function simular({ rol = "epidemiologo", alertas = [], fallo = null, ranking = R
     if (ruta === "/alertas") return alertas;
     if (ruta === "/campanas/priorizacion") return ranking;
     if (/^\/municipios\/\d+\/recursos$/.test(ruta)) return RECURSOS;
-    if (ruta === "/zonas/1/prediccion") return prediccion(["epidemiologo", "admin"].includes(rol) ? "completa" : "resumida");
+    if (ruta === "/zonas/1/prediccion") return prediccion(["epidemiologo", "admin"].includes(rol) ? "completa" : "resumida", variables);
     if (ruta === "/zonas/1/historial") return { predicciones: [], brotes_confirmados: [], ventana_correlacion_dias: 7 };
     throw new Error(`ruta no simulada: ${ruta}`);
   });
@@ -130,8 +131,10 @@ describe("resumen (pantalla de entrada)", () => {
     expect(screen.getByText("1.615")).toBeInTheDocument();    // malaria acumulada
     expect(screen.getByText("3 de 28")).toBeInTheDocument();  // zonas en riesgo alto
     expect(screen.getAllByText(/Santa Cruz de la Sierra/)[0]).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Zonas con mayor probabilidad de brote" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Zonas con mayor probabilidad de que haya al menos un caso" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /Casos semanales de dengue.*SE 13: 5.*provisional/ })).toBeInTheDocument();
+    expect(screen.getByText(/Mayor probabilidad estimada de que haya al menos un caso a 3 semanas/)).toBeInTheDocument();
+    expect(screen.queryByText(/probabilidad (estimada )?de brote/)).not.toBeInTheDocument();
   });
 
   it("marca la última semana como provisional y no la presenta como una caída", async () => {
@@ -184,6 +187,19 @@ describe("vista de malaria", () => {
     expect(screen.getByText("Guayaramerín")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /^punto / })).toHaveLength(3);
     expect(pedir).not.toHaveBeenCalledWith("/zonas/1/prediccion", expect.anything());
+  });
+
+  it("aclara que solo algunos municipios usan un cuadrado referencial y ninguno es el límite oficial", async () => {
+    simular();
+    await montarEnMapa();
+    await screen.findByText("450");
+
+    const aviso = screen.getByText("Cómo leer estos datos").closest("details");
+    expect(aviso).toHaveTextContent(/Solo algunos municipios/);
+    expect(aviso).toHaveTextContent(/cuadrado referencial de unos\s+5 km/);
+    expect(aviso).toHaveTextContent(/OpenStreetMap/);
+    expect(aviso).toHaveTextContent(/Ninguna zona dibujada es el límite oficial/);
+    expect(aviso).not.toHaveTextContent(/Las zonas dibujadas son cuadrados/);
   });
 
   it("al elegir una zona muestra su detalle y su porcentaje del total mostrado", async () => {
@@ -244,6 +260,66 @@ describe("vista de dengue", () => {
     expect(await screen.findByText(/disponible para epidemiólogos/)).toBeInTheDocument();
     expect(screen.queryByText("Qué influyó en esta predicción")).not.toBeInTheDocument();
     expect(screen.getByText("44 %", { selector: ".valor" })).toBeInTheDocument(); // REQ-003 también aquí
+  });
+});
+
+describe("avisos del mapa y variables SHAP por rol", () => {
+  const TRES_O_MAS = [
+    ...VARIABLES,
+    { variable: "humedad_media_lag1", peso: 0.12 },
+    { variable: "casos_dengue_lag1", peso: 0.08 },
+  ];
+
+  it("dengue: avisa que el modelo cubre solo dengue y 13 semanas de historia", async () => {
+    simular();
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    await screen.findAllByRole("note");
+    const notas = () => screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas()).toContain("El modelo cubre solo dengue y usa 13 semanas de historia.");
+    expect(notas()).not.toContain("Malaria no tiene modelo predictivo.");
+    expect(screen.queryByText("Malaria no tiene modelo predictivo.")).not.toBeInTheDocument();
+  });
+
+  it("dengue: el aviso del ranking también se ve, aparte del aviso del mapa", async () => {
+    simular();
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    expect(await screen.findByText("El orden entre municipios todavía no es confiable")).toBeInTheDocument();
+    const notas = screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas.some((t) => t.includes("El modelo cubre solo dengue"))).toBe(true);
+    expect(notas.some((t) => t.includes("El orden entre municipios todavía no es confiable"))).toBe(true);
+  });
+
+  it("malaria: avisa que no tiene modelo predictivo", async () => {
+    simular();
+    await montarEnMapa();
+    await screen.findAllByRole("note");
+    const notas = screen.getAllByRole("note").map((n) => n.textContent);
+    expect(notas).toContain("Malaria no tiene modelo predictivo.");
+    expect(notas.some((t) => t.includes("usa 13 semanas de historia"))).toBe(false);
+    expect(screen.queryByText(/usa 13 semanas de historia/)).not.toBeInTheDocument();
+    // Malaria no tiene ranking del modelo: no aplica el aviso de orden entre municipios.
+    expect(screen.queryByText("El orden entre municipios todavía no es confiable")).not.toBeInTheDocument();
+  });
+
+  it("el epidemiólogo ve al menos 3 variables SHAP al abrir un municipio", async () => {
+    simular({ rol: "epidemiologo", variables: TRES_O_MAS });
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Guayaramerín/ }));
+    const lista = await screen.findByRole("list", { name: "Variables que más influyeron" });
+    expect(within(lista).getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("la autoridad ve 0 variables SHAP en ese mismo panel", async () => {
+    simular({ rol: "autoridad", variables: TRES_O_MAS });
+    await montarEnMapa();
+    await userEvent.click(await screen.findByRole("radio", { name: "Dengue" }));
+    await userEvent.click(await screen.findByRole("button", { name: /^Guayaramerín/ }));
+    expect(await screen.findByText(/disponible para epidemiólogos/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Variables que más influyeron" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Precipitación, hace 2 semanas")).not.toBeInTheDocument();
   });
 });
 
@@ -333,6 +409,111 @@ describe("vistas y permisos", () => {
     expect(await screen.findByText("Lluvia reciente y casos en alza.")).toBeInTheDocument();
     expect(screen.getByText(/Precipitación, hace 2 semanas/)).toBeInTheDocument();
     expect(screen.getByText("82 %")).toBeInTheDocument();
+  });
+});
+
+describe("pestañas y acciones por rol (ADRIANA-2)", () => {
+  // Toda carga muestra <Cargando> (aria-busy="true") y las cargas encadenadas pasan
+  // de un indicador al siguiente sin hueco. Sin ninguno visible, la vista terminó de
+  // cargar: recién entonces vale comprobar lo que NO debe aparecer ni pedirse.
+  const esperarQueTermineDeCargar = () =>
+    waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
+
+  const BASE = ["Resumen", "Mapa", "Alertas"];
+  const TODAS = ["Resumen", "Mapa", "Alertas", "Campañas", "Historial", "Validación", "Datos"];
+  const ESPERADO = {
+    autoridad: BASE,
+    sedes: [...BASE, "Campañas"],
+    coordinador_municipal: [...BASE, "Campañas"],
+    epidemiologo: [...BASE, "Historial", "Validación", "Datos"],
+    admin: [...BASE, "Historial", "Validación", "Datos"],
+  };
+
+  it.each(Object.keys(ESPERADO))("%s: ve exactamente sus pestañas", async (rol) => {
+    simular({ rol });
+    render(<App />);
+    await screen.findByRole("tab", { name: "Alertas" });
+    const visibles = screen.getAllByRole("tab").map((t) => t.textContent);
+    expect(visibles).toEqual(TODAS.filter((t) => ESPERADO[rol].includes(t)));
+  });
+
+  it.each(Object.keys(ESPERADO))("%s: al abrir sus pestañas solo pide rutas que su rol permite", async (rol) => {
+    const PERMITIDO = {
+      "/campanas/priorizacion": ["sedes", "coordinador_municipal"],
+      "/zonas/1/historial": ["epidemiologo", "admin"],
+      "/modelo/validacion-mensual": ["epidemiologo", "admin"],
+    };
+    simular({ rol });
+    pedir.mockImplementation(async (ruta) => {
+      if (ruta === "/modelo/validacion-mensual") return { definicion_brote: "Definición de prueba.", fuente: "Fuente de prueba", predicciones: [] };
+      if (ruta === "/panel/resumen") return PANEL;
+      if (ruta === "/casos/resumen") return CASOS;
+      if (ruta === "/zonas/riesgo") return RIESGO;
+      if (ruta === "/alertas") return [];
+      if (ruta === "/campanas/priorizacion") return RANKING;
+      if (/^\/municipios\/\d+\/recursos$/.test(ruta)) return RECURSOS;
+      if (ruta === "/zonas/1/historial") return { predicciones: [], brotes_confirmados: [], ventana_correlacion_dias: 7 };
+      if (ruta === "/zonas/1/prediccion") return prediccion("resumida");
+      throw new Error(`ruta no simulada: ${ruta}`);
+    });
+    render(<App />);
+    for (const nombre of ESPERADO[rol]) {
+      await userEvent.click(await screen.findByRole("tab", { name: nombre }));
+      await esperarQueTermineDeCargar();
+    }
+    for (const [ruta] of pedir.mock.calls) {
+      if (PERMITIDO[ruta]) expect(PERMITIDO[ruta], `${rol} pidió ${ruta}`).toContain(rol);
+      expect(ruta, `${rol} pidió ${ruta}`).not.toMatch(/^\/admin\//);
+    }
+  });
+
+  it("solo epidemiólogo y admin ven el botón para cargar un boletín", async () => {
+    for (const rol of ["autoridad", "sedes", "coordinador_municipal", "epidemiologo", "admin"]) {
+      simular({ rol });
+      const { unmount } = render(<App />);
+      // El aviso con el botón depende de /panel/resumen: se espera a que el resumen
+      // termine de cargar para todos los roles, también para los que no deben verlo.
+      await screen.findByRole("region", { name: "Resumen de la situación" });
+      await esperarQueTermineDeCargar();
+      const hay = screen.queryByRole("button", { name: "Cargar un boletín" }) !== null;
+      expect(hay, rol).toBe(["epidemiologo", "admin"].includes(rol));
+      unmount();
+    }
+  });
+
+  it("el coordinador ve las recomendaciones de su municipio y sedes no", async () => {
+    simular({ rol: "coordinador_municipal", ranking: [RANKING[0]] });
+    const { unmount } = render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
+    expect(await screen.findByText(/Reforzar vigilancia epidemiológica/)).toBeInTheDocument();
+    unmount();
+
+    simular({ rol: "sedes" });
+    pedir.mockClear();
+    render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Campañas" }));
+    await screen.findByText("Dónde priorizar las campañas");
+    await esperarQueTermineDeCargar();
+    expect(pedir.mock.calls.some(([ruta]) => /\/recursos$/.test(ruta))).toBe(false);
+  });
+
+  it.each(["autoridad", "sedes", "coordinador_municipal"])("%s: en Alertas ve la justificación y no la sección de variables", async (rol) => {
+    window.localStorage.setItem("siptb.enfermedad", "dengue");
+    simular({
+      rol,
+      alertas: [{
+        id: 1, prediccion_id: 5, municipio_id: 1, municipio: "GUAYARAMERIN", departamento_id: 1, enfermedad_id: 1,
+        enfermedad: "dengue", nivel_riesgo: "alto", probabilidad_pct: 82, umbral_aplicado: 70,
+        fecha_emision: "2026-10-26T12:00:00Z", justificacion: "Lluvia reciente y casos en alza.",
+        variables_explicativas: [],
+      }],
+    });
+    render(<App />);
+    await userEvent.click(await screen.findByRole("tab", { name: "Alertas" }));
+    expect(await screen.findByText("Lluvia reciente y casos en alza.")).toBeInTheDocument();
+    await esperarQueTermineDeCargar();
+    expect(screen.queryByText("Variables explicativas")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No hay variables disponibles/)).not.toBeInTheDocument();
   });
 });
 

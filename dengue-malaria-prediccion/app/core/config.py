@@ -8,7 +8,7 @@ faltan, la aplicacion falla al arrancar en vez de usar un secreto inventado.
 
 from functools import lru_cache
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Valor de ejemplo de .env.example; nunca debe llegar a produccion.
@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     ENVIRONMENT: str = "development"
+    # Dominios de la interfaz que pueden llamar a la API, separados por comas.
+    CORS_ORIGINS: str = ""
     # TASK-040 (NFR-003): diagnostico y limites de espera ante una base lenta o caida.
     LOG_LEVEL: str = "INFO"
     DB_CONNECT_TIMEOUT_SECONDS: int = 5
@@ -35,6 +37,9 @@ class Settings(BaseSettings):
     LOGIN_MAX_INTENTOS_IP: int = 20
     LOGIN_VENTANA_SEGUNDOS: int = 900
     DB_POOL_TIMEOUT_SECONDS: int = 10
+    # Cuantos proxies agregan su IP a X-Forwarded-For antes de llegar a la API
+    # (1 = Container Apps o nginx solos). Se usa para el limite de login por IP.
+    PROXIES_DE_CONFIANZA: int = Field(1, ge=1)
 
     @field_validator("DATABASE_URL")
     @classmethod
@@ -46,7 +51,7 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _rechazar_secreto_debil_en_produccion(self) -> "Settings":
-        if self.ENVIRONMENT == "production" and (
+        if self.ENVIRONMENT.strip().lower() == "production" and (
             self.SECRET_KEY == _SECRET_KEY_EJEMPLO or len(self.SECRET_KEY) < 32
         ):
             raise ValueError(

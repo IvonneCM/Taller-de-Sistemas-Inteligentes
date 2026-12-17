@@ -61,6 +61,11 @@
   display: grid; gap: var(--e-sm); padding: var(--e-md) var(--e-lg);
   background: var(--info-tinte); border-radius: var(--radio-tarjeta);
 }
+.aviso-mapa {
+  padding: var(--e-sm) var(--e-md); border-radius: var(--radio-control);
+  background: var(--info-tinte); color: var(--texto); font: var(--t-fila);
+}
+.leyenda-mapa .nota-leyenda { color: var(--texto-2); max-width: 16rem; }
 .aviso h3 { font: var(--t-fila); font-weight: 600; }
 .aviso p { font: var(--t-fila); color: var(--texto-2); }
 
@@ -118,6 +123,16 @@
 }
 .mapa { height: 100%; width: 100%; background: var(--fondo-2); }
 .panel { display: grid; gap: var(--e-md); align-content: start; min-width: 0; }
+
+/* Celular: la leyenda va debajo del mapa, completa y sin tapar zoom ni puntos. */
+@media (max-width: 63.99rem) {
+  .mapa-contenedor { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .mapa-contenedor .mapa { height: 46dvh; min-height: 20rem; flex: none; }
+  .mapa-contenedor .leyenda-mapa {
+    position: static; flex: none; border: 0; border-top: 1px solid var(--linea); border-radius: 0; box-shadow: none;
+  }
+  .mapa-contenedor .leyenda-mapa .nota-leyenda { max-width: none; }
+}
 
 @media (min-width: 64rem) {
   .mapa-y-panel { grid-template-columns: minmax(0, 1fr) 27rem; align-items: start; }

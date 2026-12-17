@@ -27,6 +27,19 @@ export default defineConfig(({ mode }) => {
       environment: "jsdom",
       setupFiles: ["./src/test/preparar.js"],
       css: false,
+      // Cobertura (TASK-032): se mide sobre todo src/, incluidos los archivos que
+      // ninguna prueba importa. Solo quedan fuera las propias pruebas, que vitest
+      // excluye por defecto. `npm run test:cov` o scripts/verificar_pruebas.py.
+      coverage: {
+        provider: "v8",
+        include: ["src/**/*.{js,jsx}"],
+        reporter: ["text", "json-summary"],
+        reportsDirectory: "coverage",
+        // Informa la cobertura aunque falle alguna prueba (la ejecucion sigue fallando).
+        reportOnFailure: true,
+        // Minimo del proyecto (NFR-010 aplicado tambien a la interfaz).
+        thresholds: { statements: 70, lines: 70 },
+      },
     },
     server: {
       proxy: {

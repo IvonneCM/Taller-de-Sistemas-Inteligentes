@@ -300,18 +300,34 @@ pytest tests/ml -q
 alembic check
 ```
 
-`pytest` necesita la base de datos del paso "Configuración" y un `.env` con
-`SECRET_KEY`. Estado verificado el 2026-10-26: **389 tests del backend** y
-**120 de la interfaz** en verde, con 80 % de cobertura en `app/etl` y `app/ml`
-(`pytest --cov=app/etl --cov=app/ml`). Los tests necesitan `DATABASE_URL`
-apuntando a una base con las migraciones aplicadas. Cada test corre dentro de
-una transacción que se revierte y parte de las tablas de datos vacías, así que
-es seguro correrlos contra una base de desarrollo con datos de demostración. La
-suite se niega a correr con `ENVIRONMENT=production`. Las 27 pruebas de integración de
-TASK-024/025 (`tests/prevencion/`) se omiten salvo que `GATOBYTE_TEST_DATABASE_URL`
-apunte a una base de pruebas **vacía y migrada** (no a la de desarrollo con la demo
-cargada); el CI la define. El flujo completo está en
-`tests/e2e/`. Hay integración continua en `.github/workflows/ci.yml`.
+**Pruebas y cobertura en un solo comando** (Windows, Linux o Mac):
+
+```bash
+python scripts/verificar_pruebas.py            # backend y frontend
+python scripts/verificar_pruebas.py backend    # o frontend
+```
+
+Exige 70 % de cobertura en `app/etl` + `app/ml` (NFR-010) y en `frontend/src`.
+La cobertura de todo `app/` se informa aparte, sin mínimo. El resumen (pruebas
+que pasan, fallan y se omiten, y cobertura) se imprime al final y queda en
+`reportes/`.
+
+La parte de backend **solo acepta bases de prueba locales**. Las pruebas borran
+las tablas de datos dentro de una transacción que se revierte, así que no se
+corren contra la base de desarrollo. Hay que definir en el entorno, no en `.env`:
+
+- `DATABASE_URL`: una base de pruebas con `test` en el nombre, distinta de la del `.env`.
+- `GATOBYTE_TEST_DATABASE_URL`: otra base de pruebas, vacía, para `tests/prevencion/`
+  y `tests/alertas_vigentes/`.
+
+El script migra las dos bases y corre `alembic check`. Los pasos para crearlas
+están en `docs/guia_ejecucion_desde_cero.md` (sección 6). La suite se niega a
+correr con `ENVIRONMENT=production`. El flujo completo está en `tests/e2e/`.
+
+**Último resultado:** el CI (`.github/workflows/ci.yml`) corre el mismo comando
+en cada PR, en cada push a `main` y a mano («Run workflow»). Las cifras están en
+la pestaña *Actions* del repositorio: run más reciente de «CI» y su resumen.
+Este README no repite cifras para que no queden desactualizadas.
 
 ## Estructura actual
 
@@ -373,6 +389,15 @@ Taller-de-Sistemas-Inteligentes/
   validar NFR-001/NFR-002 aún no está confirmada oficialmente; los cuatro
   municipios con cruce de datos real (Guayaramerín, Ixiamas, Palos Blancos,
   San Buenaventura) son la referencia usada hasta ahora (ver `design.md` §10).
+
+## Limitaciones
+
+- El modelo predice la presencia de **al menos un caso** de dengue en el municipio, no un brote.
+- **Malaria no tiene modelo**: la fuente solo entrega un acumulado por municipio.
+- El modelo de dengue usa solo **13 semanas** de datos de 2026.
+- En t+3 no hay una ventaja demostrada sobre la regla simple de «casos recientes».
+
+Resumen: [`../docs/limitaciones_resumen_informe.md`](../docs/limitaciones_resumen_informe.md) · documento completo: [`../docs/limitaciones_informe_final.md`](../docs/limitaciones_informe_final.md).
 
 ## Estado del desarrollo del backend
 

@@ -68,7 +68,7 @@ function Aplicacion() {
         </div>
         {vista === "resumen" && <Resumen panel={panel} irA={setVista} puedeCargarDatos={esTecnico(usuario.rol)} />}
         {vista === "mapa" && <VistaMapa enfermedad={enfermedad} riesgo={riesgo} casos={casos} usuario={usuario} />}
-        {vista === "alertas" && <Alertas key={enfermedad} {...paneles} irA={setVista} alCambiarEnfermedad={elegirEnfermedad} />}
+        {vista === "alertas" && <Alertas key={enfermedad} rol={usuario.rol} {...paneles} irA={setVista} alCambiarEnfermedad={elegirEnfermedad} />}
         {vista === "campanas" && <Campanas usuario={usuario} />}
         {vista === "historial" && esTecnico(usuario.rol) && <Historial key={enfermedad} {...paneles} />}
         {vista === "validacion" && esTecnico(usuario.rol) && <ValidacionMensual />}

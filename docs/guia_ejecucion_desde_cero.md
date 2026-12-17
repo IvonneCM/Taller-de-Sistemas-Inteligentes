@@ -1,6 +1,6 @@
 # Guía: poner todo en marcha y probarlo desde cero
 
-Pasos para una laptop **sin nada instalado del proyecto** (por ejemplo la segunda laptop del Plan B). Cada comando se probó el 2026-10-26 sobre un clon limpio de `main`, con un entorno de Python y una base de datos nuevos: **500 pruebas de backend, 173 de frontend, cobertura de 79,87 % y la prueba de humo, todo en verde.**
+Pasos para una laptop **sin nada instalado del proyecto** (por ejemplo la segunda laptop del Plan B). Los pasos se probaron el 2026-10-26 sobre un clon limpio de `main`, con un entorno de Python y una base de datos nuevos. Las cifras de pruebas y cobertura no se copian aquí: salen del CI (ver la sección 6).
 
 Todo se ejecuta en la terminal (Mac o Linux). Las contraseñas y claves de abajo son ejemplos (empiezan con «cambiar»): reemplázalas por las tuyas, y el archivo `.env` nunca se sube a git.
 
@@ -76,32 +76,33 @@ Debe terminar mostrando 5 usuarios demo creados, 28 predicciones insertadas y 3 
 
 ## 6. Todas las pruebas
 
-Con el entorno activo y el `.env` cargado (pasos 4 y 5):
-
-| # | Qué prueba | Comando | Debe salir |
-|---|---|---|---|
-| 1 | Migraciones al día | `alembic check` | `No new upgrade operations detected.` |
-| 2 | Backend completo | `python -m pytest -q -p no:warnings` | `500 passed` (tarda unos 2 minutos) |
-| 3 | Cobertura mínima de 70 % en ingesta, limpieza y predicción | `python -m pytest tests/etl tests/ml -q -p no:warnings --cov=app/etl --cov=app/ml --cov-fail-under=70` | `Required test coverage of 70% reached` (cerca de 80 %) |
-| 4 | Flujo extremo a extremo | `python -m pytest tests/e2e -q -p no:warnings` | `9 passed` |
-| 5 | Controles de seguridad | `python -m app.core.revision_seguridad` | `6 OK, 0 con falla` (el de HTTPS solo se comprueba con `--url`) |
-| 6 | Interfaz | `cd frontend && npm ci && npx vitest run && npm run build` | `173 passed` y `built` |
-
-**Las pruebas son seguras con la demo cargada:** cada una trabaja dentro de una transacción que se deshace, así que no borran la demo.
-
-### Pruebas que se saltan sin una base exclusiva (opcional)
-
-Sin lo siguiente, en la prueba 2 aparecen unas 45 pruebas como `skipped` (las de alertas vigentes y priorización de campañas). Para correrlas también, crea una base exclusiva con este nombre exacto:
+Las pruebas del backend **no se corren contra la base de desarrollo** (la que tiene la demo): borran las tablas de datos dentro de una transacción que se deshace, y el comando de abajo se niega a usar esa base. Crea una sola vez dos bases de prueba en el mismo PostgreSQL local:
 
 ```bash
+docker compose exec -T db psql -U postgres -c "CREATE DATABASE dengue_malaria_test"
+docker compose exec -T db psql -U postgres -d dengue_malaria_test -c "CREATE EXTENSION IF NOT EXISTS postgis"
 docker compose exec -T db psql -U postgres -c "CREATE DATABASE gatobyte_task024025_test"
 docker compose exec -T db psql -U postgres -d gatobyte_task024025_test -c "CREATE EXTENSION IF NOT EXISTS postgis"
-export GATOBYTE_TEST_DATABASE_URL="postgresql://postgres:cambiar-clave-db@localhost:5433/gatobyte_task024025_test"
-DATABASE_URL=$GATOBYTE_TEST_DATABASE_URL alembic upgrade head
-python -m pytest -q -p no:warnings
 ```
 
-Con eso la prueba 2 corre **sin ninguna omitida** y da `500 passed`.
+Luego, con el entorno activo, define las dos bases **en la terminal** (no en `.env`) y corre todo con un solo comando, que funciona igual en Windows:
+
+```bash
+export DATABASE_URL="postgresql://postgres:cambiar-clave-db@localhost:5433/dengue_malaria_test"
+export GATOBYTE_TEST_DATABASE_URL="postgresql://postgres:cambiar-clave-db@localhost:5433/gatobyte_task024025_test"
+python scripts/verificar_pruebas.py            # o: backend / frontend
+```
+
+El comando migra las dos bases, corre `alembic check`, las pruebas del backend con cobertura (mínimo 70 % en `app/etl` + `app/ml`; todo `app/` se informa sin mínimo) y las de la interfaz (`npm ci` y vitest, mínimo 70 % en `src/`). Termina con una tabla de pruebas que pasan, fallan y se omiten, y la cobertura de cada parte. Debe terminar con `Estado OK` en las dos filas. Si falta una base, no es local, no tiene `test` en el nombre o es la del `.env`, se detiene y explica qué hacer.
+
+**Dónde ver el último resultado:** pestaña *Actions* del repositorio, workflow «CI», run más reciente; el resumen está en la página del run. Para lanzarlo a mano: «Run workflow».
+
+Otras comprobaciones:
+
+| Qué prueba | Comando | Debe salir |
+|---|---|---|
+| Controles de seguridad | `python -m app.core.revision_seguridad` | `0 con falla` (el de HTTPS solo se comprueba con `--url`) |
+| Compilación de la interfaz | `cd frontend && npm run build` | `built` |
 
 ## 7. Levantar el sistema para mostrarlo
 

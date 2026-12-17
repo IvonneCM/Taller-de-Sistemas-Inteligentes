@@ -104,7 +104,11 @@ def test_el_admin_baja_el_umbral_y_la_siguiente_evaluacion_emite_alertas(sistema
     for alerta in alertas:
         assert alerta["umbral_aplicado"] == 40
         assert "supera el umbral configurado (40.0%)" in alerta["justificacion"]
-        assert len(alerta["variables_explicativas"]) >= 1
+        # La autoridad no recibe el detalle SHAP, ni en la lista ni en el texto (REQ-007).
+        assert alerta["variables_explicativas"] == []
+        assert "Factores" not in alerta["justificacion"]
+    tecnicas = client.get("/alertas", headers=_entrar(client, "epidemiologo@demo.local")).json()
+    assert tecnicas and all(a["variables_explicativas"] for a in tecnicas)
     # Una zona bajo el umbral sigue sin alerta.
     assert {a["municipio_id"] for a in alertas} == {z["municipio_id"] for z in sobre_umbral}
 

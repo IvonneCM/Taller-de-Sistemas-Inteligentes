@@ -883,6 +883,49 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — CORS y recorte de SHAP en `/alertas` (pedido de Adriana)
+
+- **Hecho:** `CORS_ORIGINS` (dominios separados por comas; sin la variable no hay CORS) y
+  `GET /alertas` devuelve variables SHAP solo a epidemiólogo y admin. Al resto le llega
+  `variables_explicativas: []` y la justificación sin los factores. `design.md` actualizado.
+- **Pendiente:** poner `CORS_ORIGINS` en la API de Azure con el dominio de la web; ajuste de la
+  pantalla de alertas (Adriana); revisar el mapa en la rama `adriii`; `/zonas/riesgo` (M-18).
+
+---
+
+## Sesión 2026-12-16 — TASK-032 (resultado oficial del CI)
+
+- **Hecho:** CI en `adriii`, commit `75046df`, comando `python scripts/verificar_pruebas.py todo`.
+  Backend: 541 pasan, 0 fallan, 0 omitidas; cobertura 80,70 % en `app/etl` + `app/ml` (mínimo 70 %, NFR-010) y 88,94 % en todo `app/`.
+  Interfaz: 217 pasan, 0 fallan, 0 omitidas; cobertura 88,75 % de sentencias y 91,51 % de líneas (mínimo 70 %).
+- **Cierre:** TASK-032 terminada. README y `docs/guia_ejecucion_desde_cero.md` no llevan estas cifras: apuntan al comando y al CI (pestaña *Actions*).
+- **Pendiente:** ninguno para esta tarea. Las cifras de 2026-10-26 (86 % y 80 %) quedan como historial.
+
+---
+
+## Sesión 2026-12-16 — Límite de login por IP y passlib (TASK-035, NFR-005)
+
+- **Hecho:** la IP del límite de login se toma contando desde el final de `X-Forwarded-For`
+  (`app/core/ip_cliente.py`, `PROXIES_DE_CONFIANZA`, por defecto 1); nginx agrega la cabecera.
+  `security.py` obtiene la `SECRET_KEY` de `get_settings()`. Se quitó passlib y se fijó
+  `bcrypt==5.0.0`, que antes entraba como extra de passlib.
+- **Pendiente, con Azure:** comprobar cuántos proxies hay delante de la API. Si hay más de uno y
+  `PROXIES_DE_CONFIANZA` sigue en 1, todos los usuarios comparten IP y 20 fallos bloquean a todos.
+
+---
+
+## Sesión 2026-12-16 — Comprobación en Azure (IVONNE-1, 2, 3 y 6)
+
+- **Hecho:** la base de Azure tiene 42 municipios y los 5 usuarios demo. Se corrió
+  `app.ml.job_semanal` contra ella: 28 predicciones nuevas con la v1 (riesgo estimado para el
+  2027-01-07) y 3 alertas. Verificado desde la web: epidemiólogo ve las variables SHAP, autoridad
+  no, y coordinación ve su municipio en Campañas.
+- **Pendiente:** el workflow semanal sigue con el `DATABASE_URL` anterior (Neon); hasta cambiarlo,
+  en Azure no se generan predicciones solas y las actuales vencen el 2027-01-07. El job no
+  reentrena.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),

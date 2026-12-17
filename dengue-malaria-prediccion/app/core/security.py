@@ -1,9 +1,8 @@
 """JWT y hashing de contrasenas (TASK-017 / REQ-019, NFR-005).
 
-Este modulo no lee secretos al importarse: las funciones leen las variables
-de entorno en cada llamada. Asi los tests pueden definir un SECRET_KEY de
-prueba sin depender del orden de importacion. TASK-003 (Ignacio) consolidara
-estas variables en app/core/config.py.
+Este modulo no lee secretos al importarse. SECRET_KEY se obtiene de
+`get_settings()`, que rechaza en produccion una clave corta o la de ejemplo
+(app/core/config.py).
 """
 
 from __future__ import annotations
@@ -16,6 +15,8 @@ from uuid import uuid4
 
 import bcrypt
 import jwt
+
+from app.core.config import get_settings
 
 
 ALGORITMO_PERMITIDO = "HS256"
@@ -36,7 +37,7 @@ class RefreshTokenGenerado:
 
 
 def _secreto() -> str:
-    secreto = os.environ.get("SECRET_KEY")
+    secreto = get_settings().SECRET_KEY
     if not secreto:
         raise RuntimeError(
             "SECRET_KEY no esta definida. Configurar una clave larga y "

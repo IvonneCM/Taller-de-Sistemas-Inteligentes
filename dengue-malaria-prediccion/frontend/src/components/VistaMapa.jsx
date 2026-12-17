@@ -30,7 +30,12 @@ export function VistaMapa({ enfermedad, riesgo, casos, usuario }) {
         { variable: "--riesgo-alto", etiqueta: "Riesgo alto" },
         { variable: "--riesgo-medio", etiqueta: "Riesgo medio" },
         { variable: "--riesgo-bajo", etiqueta: "Riesgo bajo" },
+        // El mapa solo dibuja las zonas que devuelve GET /zonas/riesgo (con predicción vigente).
+        { nota: true, etiqueta: "Los municipios sin predicción no se muestran" },
       ];
+  const aviso = esMalaria
+    ? "Malaria no tiene modelo predictivo."
+    : "El modelo cubre solo dengue y usa 13 semanas de historia.";
   const unidad = porDepartamento ? "departamento" : "municipio";
   const descripcion = `Mapa de ${esMalaria ? "casos de malaria" : "riesgo de dengue"} por ${unidad}. La lista junto al mapa tiene la misma información.`;
 
@@ -39,6 +44,7 @@ export function VistaMapa({ enfermedad, riesgo, casos, usuario }) {
       <div className="vistas">
         <Segmentado etiqueta="Nivel de agregación" opciones={NIVELES} valor={nivel} alCambiar={setNivel} />
       </div>
+      <p className="aviso-mapa" role="note">{aviso}</p>
       <div className="mapa-y-panel">
         <MapaZonas puntos={puntos} seleccionado={seleccionado} alSeleccionar={setSeleccionado} descripcion={descripcion} leyenda={leyenda} />
         {porDepartamento
