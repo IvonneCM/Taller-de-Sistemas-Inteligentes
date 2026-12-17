@@ -1,8 +1,8 @@
 # Reentrenamiento y versión del modelo (IVONNE-6)
 
 Qué modelo corre, cómo se reentrena y qué hay que hacer al pasar a Azure.
-Escrito el 2026-12-16, antes del despliegue en Azure: **la sección 4 todavía no se
-ejecutó.**
+Escrito el 2026-12-16. Ese mismo día se comprobó en Azure que corre la v1; lo que
+queda pendiente está sin marcar en la sección 4.
 
 ## 1. Qué modelo corre
 
@@ -102,7 +102,7 @@ En orden. La IVONNE-6 se cierra cuando esta lista esté completa.
       copia y el job fallaría.**
 - [ ] Comprobar que la base de Azure acepta conexiones desde donde corra el job
       (firewall de PostgreSQL).
-- [ ] Aplicar migraciones (`alembic upgrade head`) y cargar el catálogo
+- [x] Aplicar migraciones (`alembic upgrade head`) y cargar el catálogo
       (`python -m app.etl.seed_catalogo`) contra la base de Azure.
 - [ ] **Cambiar el secreto `DATABASE_URL` del repositorio** (Settings → Secrets and
       variables → Actions) por la cadena de Azure. Si no se cambia, el job sigue
@@ -110,14 +110,14 @@ En orden. La IVONNE-6 se cierra cuando esta lista esté completa.
       predicciones nuevas.
 - [ ] Lanzar el workflow «Prediccion semanal» a mano (Actions → Run workflow) y
       revisar que termina bien.
-- [ ] Comprobar en la base de Azure qué versión quedó registrada:
+- [x] Comprobar en la base de Azure qué versión quedó registrada:
 
       ```sql
       SELECT id, nombre, version, fecha_entrenamiento FROM modelos;
       ```
 
       Esperado: `xgboost_baseline_dengue_t3`, `v1`.
-- [ ] Comprobar que las predicciones salen de esa versión:
+- [x] Comprobar que las predicciones salen de esa versión:
 
       ```sql
       SELECT m.version, count(*) AS predicciones, max(p.fecha_generacion) AS ultima
@@ -125,7 +125,7 @@ En orden. La IVONNE-6 se cierra cuando esta lista esté completa.
       GROUP BY m.version;
       ```
 
-- [ ] Abrir la app de Azure y ver que el mapa de dengue muestra esas predicciones.
+- [x] Abrir la app de Azure y ver que el mapa de dengue muestra esas predicciones.
 - [ ] Guardar la salida de las dos consultas como evidencia y marcar la IVONNE-6.
 
 Ninguna contraseña ni cadena de conexión se escribe en este documento, en el código

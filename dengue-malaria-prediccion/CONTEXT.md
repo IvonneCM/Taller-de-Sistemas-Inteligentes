@@ -914,6 +914,18 @@ vigilado por `tests/test_api_ligera.py`. La imagen de la base solo es amd64.
 
 ---
 
+## Sesión 2026-12-16 — Comprobación en Azure (IVONNE-1, 2, 3 y 6)
+
+- **Hecho:** la base de Azure tiene 42 municipios y los 5 usuarios demo. Se corrió
+  `app.ml.job_semanal` contra ella: 28 predicciones nuevas con la v1 (riesgo estimado para el
+  2027-01-07) y 3 alertas. Verificado desde la web: epidemiólogo ve las variables SHAP, autoridad
+  no, y coordinación ve su municipio en Campañas.
+- **Pendiente:** el workflow semanal sigue con el `DATABASE_URL` anterior (Neon); hasta cambiarlo,
+  en Azure no se generan predicciones solas y las actuales vencen el 2027-01-07. El job no
+  reentrena.
+
+---
+
 ## Sesión 2026-11-26 — TASK-049 (AutoML con Optuna)
 
 - **Hecho:** `app/ml/automl.py`, `tests/ml/test_automl.py` (18 pruebas),
