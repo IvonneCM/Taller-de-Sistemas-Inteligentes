@@ -121,7 +121,7 @@ Cubre las secciones 2 a 6 salvo los controles PENDIENTE DE AZURE. Al firmar se d
 |---|---|---|---|
 | Ignacio Retamozo Torrez | | | |
 | Tania Pérez | | | |
-| Ivonne Colque | | | |
+| Ivonne Colque | Sí | 2026-12-17 | Ivonne Colque |
 | Adriana Rocha Vedia | Sí | 2026-12-16 | Adriana Rocha Vedia |
 | Dilan Mamani Pamuri | Sí | 2026-12-17 | Dilan Mamani Pamuri |
 
